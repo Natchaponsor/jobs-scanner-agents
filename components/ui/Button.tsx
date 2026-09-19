@@ -9,15 +9,17 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size;
 }
 
+/** Primary is card stock, not the determination red: red does exactly one job on
+ *  this surface — marking what you keep — and a button is not a mark. */
 const variantClasses: Record<Variant, string> = {
-  primary: "bg-accent text-white hover:bg-accent-strong",
-  secondary: "bg-white text-fg border border-border hover:border-accent/50",
-  ghost: "bg-transparent text-fg-muted hover:text-fg hover:bg-panel",
-  danger: "bg-transparent text-loss border border-loss/40 hover:bg-loss/10",
+  primary: "bg-stock text-cabinet border border-stock hover:bg-white",
+  secondary: "bg-transparent text-lume border border-drawer-edge hover:border-lume-muted",
+  ghost: "bg-transparent text-lume-muted border border-transparent hover:text-lume",
+  danger: "bg-transparent text-determination-lit border border-determination-lit/50 hover:border-determination-lit",
 };
 
 const sizeClasses: Record<Size, string> = {
-  sm: "h-8 px-3 text-sm gap-1.5",
+  sm: "h-8 px-3 text-xs gap-1.5",
   md: "h-10 px-4 text-sm gap-2",
 };
 
@@ -25,9 +27,9 @@ export function Button({ className, variant = "secondary", size = "md", ...props
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center rounded-lg font-medium transition-colors duration-150",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-        "disabled:opacity-50 disabled:pointer-events-none",
+        "inline-flex items-center justify-center font-narrow font-semibold uppercase tracking-[0.08em]",
+        "step-2 transition-colors",
+        "disabled:opacity-40 disabled:pointer-events-none",
         variantClasses[variant],
         sizeClasses[size],
         className

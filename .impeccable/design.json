@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-19T00:00:00.000Z",
+  "title": "Design System: Jobs Scanner Agents",
+  "extensions": {
+    "colorMeta": {
+      "cabinet": { "role": "neutral", "displayName": "Cabinet Lacquer", "canonical": "#151a18", "tonalRamp": ["#0a0d0c", "#151a18", "#1d2320", "#262d29", "#3a443f", "#5b6863", "#8a948e", "#e8eae4"] },
+      "drawer": { "role": "neutral", "displayName": "Drawer Felt", "canonical": "#1d2320", "tonalRamp": ["#0d100f", "#151a18", "#1d2320", "#2a322e", "#3a443f", "#55635d", "#8a948e", "#d7dbd3"] },
+      "drawer-edge": { "role": "neutral", "displayName": "Drawer Edge", "canonical": "#3a443f", "tonalRamp": ["#11150f", "#1b2019", "#262d29", "#313a35", "#3a443f", "#55635d", "#8a948e", "#c8cfc9"] },
+      "stock": { "role": "neutral", "displayName": "Card Stock", "canonical": "#e8eae4", "tonalRamp": ["#22251f", "#3a3f37", "#5b6157", "#828a7e", "#a7afa2", "#c6ccc0", "#d7dbd3", "#e8eae4"] },
+      "stock-dim": { "role": "neutral", "displayName": "Stock Dim", "canonical": "#d7dbd3", "tonalRamp": ["#1f221d", "#363b33", "#565c52", "#7d857a", "#a2aa9d", "#c0c7bb", "#d7dbd3", "#eceee8"] },
+      "rule": { "role": "neutral", "displayName": "Rule", "canonical": "#b9bfb4", "tonalRamp": ["#1c1f1a", "#31362d", "#4e544a", "#737a6e", "#98a091", "#b9bfb4", "#d2d7cd", "#e9ebe5"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#171c1a", "tonalRamp": ["#090c0b", "#171c1a", "#242b28", "#343d39", "#4a544f", "#6b7772", "#98a29c", "#d4dad6"] },
+      "ink-muted": { "role": "neutral", "displayName": "Ink Muted", "canonical": "#454e49", "tonalRamp": ["#0f1211", "#1b201e", "#2b322f", "#3a433f", "#454e49", "#65706a", "#94a09a", "#d0d7d3"] },
+      "indet": { "role": "neutral", "displayName": "Indeterminate", "canonical": "#535c57", "tonalRamp": ["#11140f", "#1e231f", "#2f3631", "#414a45", "#535c57", "#727d77", "#9aa49e", "#d3d9d5"] },
+      "lume": { "role": "neutral", "displayName": "Lume", "canonical": "#e8eae4", "tonalRamp": ["#22251f", "#3a3f37", "#5b6157", "#828a7e", "#a7afa2", "#c6ccc0", "#d7dbd3", "#e8eae4"] },
+      "lume-muted": { "role": "neutral", "displayName": "Lume Muted", "canonical": "#8a948e", "tonalRamp": ["#171b19", "#262c29", "#3a443f", "#4f5a55", "#69746e", "#8a948e", "#b0b9b4", "#dde1de"] },
+      "determination": { "role": "primary", "displayName": "Determination Red", "canonical": "#b4261e", "tonalRamp": ["#2c0907", "#4a0f0c", "#6d1712", "#911e18", "#b4261e", "#d3453b", "#f0655a", "#f9a79f"] },
+      "determination-lit": { "role": "primary", "displayName": "Determination Lit", "canonical": "#f0655a", "tonalRamp": ["#2c0907", "#4a0f0c", "#6d1712", "#911e18", "#b4261e", "#d3453b", "#f0655a", "#f9a79f"] },
+      "locality": { "role": "secondary", "displayName": "Collecting Locality", "canonical": "#1f5f5a", "tonalRamp": ["#08201e", "#0e3230", "#154744", "#1f5f5a", "#2c7d76", "#429c94", "#5fb8b0", "#a3d9d4"] },
+      "locality-lit": { "role": "secondary", "displayName": "Locality Lit", "canonical": "#5fb8b0", "tonalRamp": ["#08201e", "#0e3230", "#154744", "#1f5f5a", "#2c7d76", "#429c94", "#5fb8b0", "#a3d9d4"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The page's own name on the cabinet header line. Archivo Narrow, caps, one per page." },
+      "headline": { "displayName": "Headline", "purpose": "The empty state's statement of what is or is not on the sheet." },
+      "title": { "displayName": "Locality Title", "purpose": "The company name at the head of a row or cluster — the sheet's loudest recurring mark." },
+      "body": { "displayName": "Body", "purpose": "Prose on the cabinet ground, held to 62-68ch." },
+      "field": { "displayName": "Field", "purpose": "Determined values inside a row; the sheet's working size." },
+      "label": { "displayName": "Label Caps", "purpose": "Column heads, field names, badges, buttons, nav tabs, status plates. Exactly one size for all of them (.label-caps)." },
+      "mono": { "displayName": "Raw Value Mono", "purpose": "Raw source values and adapter identifiers only (.field-mono). Never counts or dates." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "step-2", "value": "transition-timing-function: steps(2, end); transition-duration: 90ms", "purpose": "The only motion in the system. Every state change steps in two frames at 90ms; nothing eases, nothing fades, no entrance animation." },
+      { "name": "reduced-motion", "value": "@media (prefers-reduced-motion: reduce) { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }", "purpose": "Global honouring of prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "roomy", "value": "1400px" },
+      { "name": "container-max", "value": "1460px" }
+    ],
+    "focusRing": { "value": "outline: 2px solid #f0655a; outline-offset: 2px", "purpose": "Global :focus-visible ring on every interactive element." },
+    "browserSurfaces": {
+      "selection": "background: #b4261e; color: #e8eae4",
+      "caret": "caret-color: #f0655a",
+      "scrollbar": "scrollbar-width: thin; scrollbar-color: #3a443f transparent; webkit thumb #3a443f with a 3px #151a18 border, hover #4c5852",
+      "links": "text-underline-offset: 3px; text-decoration-thickness: 1px"
+    },
+    "compatibilityShims": {
+      "note": "--color-bg, --color-card, --color-panel, --color-border, --color-fg, --color-fg-muted, --color-fg-subtle, --color-accent, --color-accent-strong, --color-accent-tint, --color-gain, --color-loss are aliases kept only so the out-of-scope /sources route keeps rendering. They are not part of the Specimen Sheet system and must not be used in new work."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The collecting action (\"Scan now\"). Card stock face, never determination red — red marks what you keep, and a button is not a mark.",
+      "html": "<button class=\"ds-btn-primary\">Scan now</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; background: #e8eae4; color: #151a18; border: 1px solid #e8eae4; border-radius: 0; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.08em; line-height: 1.1; text-transform: uppercase; transition: background-color 90ms steps(2, end), border-color 90ms steps(2, end), color 90ms steps(2, end); } .ds-btn-primary:hover { background: #ffffff; } .ds-btn-primary:focus-visible { outline: 2px solid #f0655a; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.4; pointer-events: none; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The default variant: transparent, hairline-edged, worded. Used for Sync, pagination, and empty-state actions.",
+      "html": "<button class=\"ds-btn-secondary\">Sync GitHub snapshot</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; background: transparent; color: #e8eae4; border: 1px solid #3a443f; border-radius: 0; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.08em; line-height: 1.1; text-transform: uppercase; transition: border-color 90ms steps(2, end), color 90ms steps(2, end); } .ds-btn-secondary:hover { border-color: #8a948e; } .ds-btn-secondary:focus-visible { outline: 2px solid #f0655a; outline-offset: 2px; } .ds-btn-secondary:disabled { opacity: 0.4; pointer-events: none; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive or failure-adjacent action on the cabinet ground. Determination-lit hairline, never a filled red face.",
+      "html": "<button class=\"ds-btn-danger\">Clear collection</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; background: transparent; color: #f0655a; border: 1px solid rgba(240,101,90,0.5); border-radius: 0; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; transition: border-color 90ms steps(2, end); } .ds-btn-danger:hover { border-color: #f0655a; } .ds-btn-danger:focus-visible { outline: 2px solid #f0655a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Field Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Rail search and text filters. Cabinet ground cut into the drawer-felt panel, square, hairline-edged.",
+      "html": "<input class=\"ds-input-field\" placeholder=\"Company or role\" />",
+      "css": ".ds-input-field { height: 36px; width: 240px; padding: 0 10px; background: #151a18; color: #e8eae4; border: 1px solid #3a443f; border-radius: 0; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; caret-color: #f0655a; transition: border-color 90ms steps(2, end); } .ds-input-field::placeholder { color: #8a948e; } .ds-input-field:hover { border-color: #8a948e; } .ds-input-field:focus-visible { outline: 2px solid #f0655a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segment-selected",
+      "description": "Sort and view switches. A ruled strip of caps cells; the selected cell inverts to card stock.",
+      "html": "<div class=\"ds-segmented\"><button class=\"ds-segmented-opt ds-is-on\" aria-pressed=\"true\">Newest</button><button class=\"ds-segmented-opt\" aria-pressed=\"false\">Company</button></div>",
+      "css": ".ds-segmented { display: inline-flex; align-items: center; border: 1px solid #3a443f; border-radius: 0; } .ds-segmented-opt { padding: 8px 12px; background: transparent; color: #8a948e; border: 0; border-radius: 0; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.1em; line-height: 1.1; text-transform: uppercase; transition: background-color 90ms steps(2, end), color 90ms steps(2, end); } .ds-segmented-opt + .ds-segmented-opt { border-left: 1px solid #3a443f; } .ds-segmented-opt:hover { color: #e8eae4; } .ds-segmented-opt.ds-is-on { background: #e8eae4; color: #151a18; } .ds-segmented-opt:focus-visible { outline: 2px solid #f0655a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Label Plate (Badge)",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "A square ruled plate in narrow caps. Neutral on cabinet; teal for provenance; determination-lit for failure.",
+      "html": "<span class=\"ds-badge\">Greenhouse</span> <span class=\"ds-badge ds-badge-accent\">Career site</span> <span class=\"ds-badge ds-badge-warn\">Blocked</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; border: 1px solid #3a443f; border-radius: 0; color: #8a948e; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.1em; line-height: 1.1; text-transform: uppercase; } .ds-badge-accent { border-color: rgba(95,184,176,0.5); color: #5fb8b0; } .ds-badge-warn { border-color: rgba(240,101,90,0.5); color: #f0655a; }"
+    },
+    {
+      "name": "Drawer Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A drawer panel: square, hairline-edged, sitting on the cabinet ground. Never rounded, never shadowed.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-header\"><h3 class=\"ds-card-title\">Scan sources</h3></div><p class=\"ds-card-sub\">65 of 102 configured sources are live.</p></div>",
+      "css": ".ds-card { padding: 20px; background: #1d2320; border: 1px solid #3a443f; border-radius: 0; color: #e8eae4; } .ds-card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; } .ds-card-title { margin: 0; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; color: #e8eae4; } .ds-card-sub { margin: 0; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; color: #8a948e; }"
+    },
+    {
+      "name": "Cabinet Navigation",
+      "kind": "nav",
+      "refersTo": "segment-idle",
+      "description": "Drawer-felt bar with a stamped wordmark plate and a rail of ruled caps tabs; the current page inverts to card stock.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-nav-mark\" href=\"#\"><span>Jobs Scanner Agents</span></a><nav class=\"ds-nav-tabs\"><a class=\"ds-nav-tab ds-is-current\" href=\"#\" aria-current=\"page\">Dashboard</a><a class=\"ds-nav-tab\" href=\"#\">Scan sources</a><a class=\"ds-nav-tab\" href=\"#\">Feedback</a></nav></header>",
+      "css": ".ds-nav { display: flex; align-items: stretch; justify-content: space-between; gap: 16px; padding-left: 24px; background: #1d2320; border-bottom: 1px solid #3a443f; } .ds-nav-mark { display: flex; align-items: center; padding: 12px 0; text-decoration: none; } .ds-nav-mark > span { padding: 6px 10px; border: 1px solid #8a948e; color: #e8eae4; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; transition: border-color 90ms steps(2, end); } .ds-nav-mark:hover > span { border-color: #e8eae4; } .ds-nav-tabs { display: flex; align-items: stretch; } .ds-nav-tab { display: flex; align-items: center; padding: 0 16px; border-left: 1px solid #3a443f; color: #8a948e; text-decoration: none; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; transition: background-color 90ms steps(2, end), color 90ms steps(2, end); } .ds-nav-tab:hover { color: #e8eae4; } .ds-nav-tab.ds-is-current { background: #e8eae4; color: #151a18; } .ds-nav-tab:focus-visible { outline: 2px solid #f0655a; outline-offset: -2px; }"
+    },
+    {
+      "name": "Specimen Row (The Sheet)",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "The system's signature: a determination label carrying the punch, the collecting locality, the role, fixed-position fields, ruled empty slots for what could not be determined, and the loupe band on the focused specimen.",
+      "html": "<div class=\"ds-sheet\"><div class=\"ds-sheet-head\"><span>Keep</span><span>No.</span><span>Company / Role</span><span>Function</span><span>Location</span><span>Apply</span></div><div class=\"ds-sheet-row\"><button class=\"ds-punch\" aria-pressed=\"false\" aria-label=\"Save\"></button><span class=\"ds-num\">3</span><span class=\"ds-cell\"><span class=\"ds-locality\">One Brief</span><span class=\"ds-role\">Outcome Engineer - Early in Career Professional</span></span><span class=\"ds-cell\"><span class=\"ds-slot\"></span></span><span class=\"ds-cell ds-field\">Remote in USA, United States</span><span class=\"ds-cell ds-right\"><a class=\"ds-apply\" href=\"#\">Apply</a></span></div><div class=\"ds-sheet-row ds-is-focused\"><button class=\"ds-punch ds-is-saved\" aria-pressed=\"true\" aria-label=\"Remove from saved\"></button><span class=\"ds-num\">4</span><span class=\"ds-cell\"><span class=\"ds-locality\">Waymo</span><span class=\"ds-role\">Applied Research Scientist</span><span class=\"ds-plate\">Saved</span></span><span class=\"ds-cell ds-field\">Research</span><span class=\"ds-cell ds-field\">SF, California</span><span class=\"ds-cell ds-right\"><a class=\"ds-apply\" href=\"#\">Apply</a></span></div></div>",
+      "css": ".ds-sheet { background: #e8eae4; border: 1px solid #b9bfb4; color: #171c1a; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'lnum' 1; } .ds-sheet-head, .ds-sheet-row { display: grid; grid-template-columns: 36px 32px 1fr 120px 150px 80px; align-items: start; gap: 0; } .ds-sheet-head > span, .ds-sheet-row > * { padding: 12px 10px; } .ds-sheet-head { background: #d7dbd3; border-bottom: 1px solid #b9bfb4; } .ds-sheet-head > span { font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.1em; line-height: 1.1; text-transform: uppercase; color: #454e49; } .ds-sheet-row { border-bottom: 1px solid #b9bfb4; transition: background-color 90ms steps(2, end); } .ds-sheet-row:hover { background: rgba(215,219,211,0.6); } .ds-sheet-row.ds-is-focused { background: #ffffff; border-top: 2px solid #b4261e; border-bottom: 2px solid #b4261e; } .ds-punch { width: 18px; height: 18px; margin: 12px 10px; padding: 0; background: transparent; border: 2px solid #b9bfb4; border-radius: 9999px; cursor: pointer; transition: border-color 90ms steps(2, end), background-color 90ms steps(2, end); } .ds-punch:hover { border-color: #454e49; } .ds-punch.ds-is-saved { border-color: #b4261e; background: #151a18; } .ds-punch:focus-visible { outline: 2px solid #f0655a; outline-offset: 2px; } .ds-num { font-size: 0.75rem; color: #535c57; font-variant-numeric: tabular-nums lining-nums; } .ds-cell { display: block; } .ds-locality { display: block; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 700; font-size: 0.9375rem; letter-spacing: 0.06em; text-transform: uppercase; color: #171c1a; } .ds-role { display: block; margin-top: 4px; font-size: 0.8125rem; line-height: 1.375; color: #171c1a; } .ds-field { font-size: 0.8125rem; line-height: 1.375; color: #454e49; } .ds-right { text-align: right; } .ds-slot { display: block; width: 1.25rem; height: 1px; margin-top: 8px; background: #b9bfb4; } .ds-plate { display: inline-block; margin-top: 6px; padding: 4px 6px; border: 1px solid rgba(180,38,30,0.5); color: #b4261e; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; } .ds-apply { display: inline-flex; align-items: center; padding: 6px 8px; border: 1px solid #454e49; color: #171c1a; text-decoration: none; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; transition: background-color 90ms steps(2, end), color 90ms steps(2, end); } .ds-apply:hover { background: #171c1a; color: #e8eae4; } .ds-apply:focus-visible { outline: 2px solid #f0655a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Empty Sheet",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "The sheet's structure stays visible when there is nothing on it: ruled ghost lines, not a dashed placeholder box. Absence is shown, never hidden.",
+      "html": "<div class=\"ds-empty\"><div class=\"ds-empty-body\"><p class=\"ds-empty-title\">Nothing collected yet</p><p class=\"ds-empty-sub\">Run a scan to collect openings from every source you have enabled, or pull the daily GitHub snapshot.</p></div><div aria-hidden=\"true\"><div class=\"ds-empty-line\"><span style=\"width:20px\"></span><span style=\"width:160px\"></span><span style=\"width:96px\"></span><span style=\"width:64px;margin-left:auto\"></span></div><div class=\"ds-empty-line\"><span style=\"width:20px\"></span><span style=\"width:160px\"></span><span style=\"width:96px\"></span><span style=\"width:64px;margin-left:auto\"></span></div><div class=\"ds-empty-line\"><span style=\"width:20px\"></span><span style=\"width:160px\"></span><span style=\"width:96px\"></span><span style=\"width:64px;margin-left:auto\"></span></div></div></div>",
+      "css": ".ds-empty { background: #e8eae4; border: 1px solid #b9bfb4; color: #171c1a; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; } .ds-empty-body { padding: 48px 24px; text-align: center; } .ds-empty-title { margin: 0; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 1.125rem; letter-spacing: -0.01em; color: #171c1a; } .ds-empty-sub { margin: 8px auto 0; max-width: 62ch; font-size: 0.875rem; color: #454e49; } .ds-empty-line { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-top: 1px solid #b9bfb4; } .ds-empty-line > span { height: 1px; background: #b9bfb4; }"
+    },
+    {
+      "name": "Errata Slip",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "The sheet states what failed and why rather than dropping it: a drawer-felt slip edged in determination-lit, each failed source named with its raw message in mono.",
+      "html": "<div class=\"ds-errata\"><p class=\"ds-errata-head\">2 sources failed on the last scan</p><ul class=\"ds-errata-list\"><li><span class=\"ds-errata-name\">Stripe</span><span class=\"ds-errata-msg\">HTTP 403 (Cloudflare challenge)</span></li><li><span class=\"ds-errata-name\">Atlassian</span><span class=\"ds-errata-msg\">timeout after 15000ms</span></li></ul></div>",
+      "css": ".ds-errata { background: #1d2320; border: 1px solid rgba(240,101,90,0.6); color: #e8eae4; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; } .ds-errata-head { margin: 0; padding: 8px 16px; background: rgba(240,101,90,0.1); border-bottom: 1px solid rgba(240,101,90,0.6); color: #f0655a; font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.1em; line-height: 1.1; text-transform: uppercase; } .ds-errata-list { margin: 0; padding: 0; list-style: none; } .ds-errata-list > li { padding: 8px 16px; font-size: 0.75rem; } .ds-errata-list > li + li { border-top: 1px solid #3a443f; } .ds-errata-name { font-family: 'Archivo Narrow', Archivo, sans-serif; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: #e8eae4; } .ds-errata-msg { margin-left: 8px; font-family: 'Spline Sans Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; color: #8a948e; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Specimen Sheet",
+    "overview": "A posting is a specimen. It was collected from a named locality, it is labelled with what could be determined and what could not, and it is then retained or released. The interface is the sheet those labels are printed on and the cabinet the sheet lives in — not a dashboard, not a feed. The arrangement the category always ships (four stat tiles over a zebra-striped table with a blue primary button) is refused outright: the counts are a single ruled register line of label fields, and the row itself is the determination label.\n\nThe ground is dark because the use scene is one person, alone at a laptop in the evening, reading hundreds of near-identical lines and rejecting most in under a second. Every surface that carries a label — the sheet, the empty state, the focused row — is bone card stock on that dark ground, so the reading surface is the lit object in the drawer. Nothing is rounded, nothing is gradiented, nothing casts a decorative shadow. Rules are hairlines. The only circle in the system is the punched retention hole.\n\nHonesty is the visual argument. A field the extractor could not determine renders as a short ruled slot at the field's own position — never omitted, never quietly guessed. That one rule does more work than any accent colour: it is why the sheet reads as a record rather than a pitch. Colour is rationed hard behind it. Determination red marks what you keep and nothing else; collecting-locality teal carries provenance and nothing else; neither is ever the sole carrier of a state, because every state is also spelled out in a word.",
+    "keyCharacteristics": [
+      "Dark cabinet ground; bone card stock for every label surface",
+      "Ruled empty slots for undetermined fields, never omission",
+      "Square corners, hairline rules, no shadows, no gradients",
+      "Determination red for retention only; locality teal for provenance only",
+      "Two-frame stepped motion at 90ms; nothing eases, nothing fades",
+      "Archivo / Archivo Narrow / Spline Sans Mono, each with one job",
+      "Every control carries its word; no icon-only affordances"
+    ],
+    "rules": [
+      { "name": "The One Job Rule", "body": "Each signal hue does exactly one job. Determination red marks retention; locality teal marks provenance. A hue that starts doing a second job has stopped being a signal.", "section": "colors" },
+      { "name": "The Never Alone Rule", "body": "No state is carried by colour alone. A retained specimen is a punched hole and the word \"Saved\". An applied one is a teal plate and the word \"Applied\". The today/older cut is a ruled band and the sentence \"Discovered before today\".", "section": "colors" },
+      { "name": "The Two Grounds Rule", "body": "Dark cabinet carries chrome — navigation, rails, counts, actions. Bone card stock carries labels — the sheet, the empty state. A surface that states facts about a specimen is stock; a surface that operates on the sheet is cabinet. Preserve the pairings as recorded; each text colour was verified at 4.5:1 or better against its own ground before the build.", "section": "colors" },
+      { "name": "The Reserved Mono Rule", "body": "Spline Sans Mono appears only where a raw, unparsed machine value is quoted. Counts, dates and indicators stay in Archivo's own tabular figures. Mono used for \"technical flavour\" breaks the signal that a value is verbatim.", "section": "typography" },
+      { "name": "The One Label Size Rule", "body": "Every caps label in the system is 0.6875rem at 0.1em. Column heads, buttons and badges do not get their own sizes; hierarchy among labels comes from colour and ground, never from size.", "section": "typography" },
+      { "name": "The Struck Name Rule", "body": "Anything that names a thing — the wordmark, the page, a company — is Archivo Narrow in caps. Anything that states a fact about a thing is Archivo in sentence case.", "section": "typography" },
+      { "name": "The Rule-Not-Gap Rule", "body": "Blocks are separated by a hairline, not by a large gap. When two things need to be distinguished, draw the line; do not spend 48px.", "section": "layout" },
+      { "name": "The Fields Never Drop Rule", "body": "Narrowing the viewport re-flows the nine columns into stacked label cards. It never removes a determination field. If a field cannot fit, the layout changes shape, not content.", "section": "layout" },
+      { "name": "The Ply Is The Only Rank Rule", "body": "Exactly one thing in this system lifts, and it is the focused specimen. There is no second elevation level. A new surface that wants to feel raised gets a rule or a tonal step, not a shadow.", "section": "elevation" },
+      { "name": "The No Shadow Rule", "body": "No box-shadow anywhere. Not on cards, not on menus, not on hover, not softened. Depth comes from tone and rule weight.", "section": "elevation" },
+      { "name": "The Square Corner Rule", "body": "Radius is 0. The only round thing in the system is the punched retention hole.", "section": "shapes" },
+      { "name": "The Two Weights Rule", "body": "1px is structure; 2px is determination. Do not introduce a third border weight.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do render an undetermined field as a ruled empty slot (.slot-empty, a 20×1px rule) at the field's own position, with a \"Not determined\" label for assistive tech.",
+      "Do keep determination red (#b4261e) on retention and the loupe band only, and locality teal (#1f5f5a) on provenance only.",
+      "Do double every state with a word: \"Saved\" beside the punch, \"Applied\" on the plate, \"Discovered before today\" on the cut.",
+      "Do step every state change with steps(2, end) at 90ms via .step-2, and honour prefers-reduced-motion.",
+      "Do set anything that names a thing in Archivo Narrow caps (.label-caps), and keep every caps label at the single 0.6875rem / 0.1em size.",
+      "Do reserve Spline Sans Mono (.field-mono) for raw source values and adapter identifiers; use Archivo tabular figures (.field-num) for counts, dates and indicators.",
+      "Do separate blocks with a 1px hairline — drawer-edge on cabinet, rule on card stock.",
+      "Do theme the browser's own surfaces from the palette: ::selection, caret-color, the focus-visible ring, the scrollbar, underline offset.",
+      "Do define every new token in app/globals.css's @theme block; it is the single source of truth.",
+      "Do re-flow the nine columns into stacked label cards below xl rather than hiding determination fields.",
+      "Do give every control its word; a control with only a glyph is not shippable here."
+    ],
+    "donts": [
+      "Don't add a box-shadow anywhere. Depth is tone and rule weight, and the focused specimen's loupe band is the only elevation.",
+      "Don't round a corner. Radius is 0; the punched retention hole is the sole circle.",
+      "Don't use a gradient, a zebra stripe, or a tinted row fill to carry meaning.",
+      "Don't use determination red as a general accent — not on a primary button, a link, a heading, or a hover.",
+      "Don't let colour alone carry a state.",
+      "Don't omit a field the extractor could not determine, or fill it with a guess, a dash character, or \"N/A\".",
+      "Don't ease, fade, or animate an entrance. Nothing in this system has a transition curve.",
+      "Don't introduce a third border weight; 1px is structure, 2px is determination.",
+      "Don't set a count, date, or indicator in mono, or a raw source string in the body face.",
+      "Don't float a control over the sheet; a pinned corner button covers a row's Apply control at every viewport.",
+      "Don't reuse the --color-bg / --color-card / --color-accent compatibility aliases in new work. They exist only to keep the out-of-scope /sources route rendering and are not part of this system."
+    ]
+  }
+}

@@ -1,18 +1,16 @@
-"use client";
-
-import { MessageCircle } from "lucide-react";
-
 const ISSUES_URL = "https://github.com/Natchaponsor/jobs-scanner-agents/issues/new";
 
+/** Lives in the nav rather than floating over the sheet: a pinned corner button
+ *  covers a row's Apply control at every viewport, and this surface is a sheet
+ *  you read to the edge. */
 export function FeedbackButton() {
   return (
     <a
       href={ISSUES_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-accent-strong"
+      className="label-caps step-2 flex items-center border-l border-drawer-edge px-4 text-lume-muted transition-colors hover:text-lume"
     >
-      <MessageCircle className="h-4 w-4" />
       Feedback
     </a>
   );
