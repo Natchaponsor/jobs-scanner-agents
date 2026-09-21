@@ -206,7 +206,15 @@ export const useJobsStore = create<JobsState>()(
         lastSyncRun: state.lastSyncRun,
       }),
       onRehydrateStorage: () => (state) => {
-        state?.setHasHydrated(true);
+        if (state) {
+          state.setHasHydrated(true);
+          return;
+        }
+        // Nothing was stored yet, so zustand passes `undefined` here and the loading
+        // gate would never open on a first visit. localStorage is synchronous, so this
+        // runs during create() — defer past module initialization before touching the
+        // store handle, which is not assigned yet.
+        queueMicrotask(() => useJobsStore.setState({ hasHydrated: true }));
       },
       // Sources are persisted wholesale, so a browser with existing state would otherwise
       // never pick up companies added to DEFAULT_SOURCES later (e.g. Column/Google/Two
