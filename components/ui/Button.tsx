@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "sheet";
 type Size = "sm" | "md";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -16,6 +16,8 @@ const variantClasses: Record<Variant, string> = {
   secondary: "bg-transparent text-lume border border-drawer-edge hover:border-lume-muted",
   ghost: "bg-transparent text-lume-muted border border-transparent hover:text-lume",
   danger: "bg-transparent text-determination-lit border border-determination-lit/50 hover:border-determination-lit",
+  /* The one variant for card stock ground; the rest are inked for the cabinet. */
+  sheet: "bg-transparent text-ink border border-ink-muted hover:bg-ink hover:text-stock",
 };
 
 const sizeClasses: Record<Size, string> = {

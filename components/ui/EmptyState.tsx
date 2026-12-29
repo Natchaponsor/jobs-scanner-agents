@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
  *  slots, not a dashed placeholder box. Absence is shown, never hidden. */
 export function EmptyState({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
-    <div className="border border-rule bg-stock">
+    <div className="on-stock border border-rule bg-stock">
       <div className="px-6 py-12 text-center">
         <p className="font-narrow text-lg font-semibold tracking-tight text-ink">{title}</p>
         {subtitle && <p className="mx-auto mt-2 max-w-[62ch] text-sm text-ink-muted">{subtitle}</p>}

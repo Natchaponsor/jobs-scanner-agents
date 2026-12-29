@@ -4,7 +4,10 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { format } from "date-fns";
 import { cn } from "@/lib/cn";
 import { locationLabel } from "@/lib/format";
+import { resolveLoupe, stepLine, summarizeField, summarizeLocations } from "@/lib/sheet";
+import type { LoupePosition } from "@/lib/sheet";
 import { useJobsStore } from "@/store/useJobsStore";
+import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { Job } from "@/lib/types";
 
@@ -29,21 +32,6 @@ function groupByCompany(jobs: Job[]): CompanyGroup[] {
   return order.map((company) => ({ company, jobs: byCompany.get(company)! }));
 }
 
-function commonFunction(jobs: Job[]): string | null {
-  const first = jobs[0].function;
-  return jobs.every((j) => j.function === first) ? first : null;
-}
-
-function commonLocation(jobs: Job[]): string | null {
-  const first = locationLabel(jobs[0]);
-  return jobs.every((j) => locationLabel(j) === first) ? first : null;
-}
-
-function commonFound(jobs: Job[]): string | null {
-  const first = format(new Date(jobs[0].discoveredAt), "MMM d");
-  return jobs.every((j) => format(new Date(j.discoveredAt), "MMM d") === first) ? first : null;
-}
-
 /** A field the extractor could not determine is shown as a ruled empty slot, never
  *  omitted and never quietly filled with a guess. */
 function Field({ value, className }: { value: string | null; className?: string }) {
@@ -66,13 +54,21 @@ function determinedAuth(job: Job) {
 function determinedFunction(job: Job) {
   return !job.function || job.function === "Other" ? null : job.function;
 }
+function determinedLocation(job: Job) {
+  const label = locationLabel(job);
+  return label === "Not specified" ? null : label;
+}
+function foundLabel(job: Job) {
+  return format(new Date(job.discoveredAt), "MMM d");
+}
 function determinedMode(job: Job) {
   return job.workMode === "not-specified" ? null : job.workMode;
 }
 
 /** The retention mark: a hole punched through the sheet. Never the only carrier of
- *  the state — the row spells "Saved" beside the role. */
-function Punch({ job }: { job: Job }) {
+ *  the state — the row spells "Saved" beside the role. The hole stays 18px; the
+ *  button around it is larger so it can be hit, more so on the touch cards. */
+function Punch({ job, roomy }: { job: Job; roomy?: boolean }) {
   const toggleSaved = useJobsStore((s) => s.toggleSaved);
   return (
     <button
@@ -82,21 +78,38 @@ function Punch({ job }: { job: Job }) {
       aria-label={job.saved ? `Remove ${job.roleTitle} from saved` : `Save ${job.roleTitle}`}
       title={job.saved ? "Saved — click to remove" : "Save this role"}
       className={cn(
-        "step-2 block h-[18px] w-[18px] rounded-full border-2 transition-colors",
-        job.saved
-          ? "border-determination bg-cabinet"
-          : "border-rule bg-transparent hover:border-ink-muted"
+        "group/punch grid place-items-center rounded-full",
+        roomy ? "-m-[11px] size-10" : "-m-[3px] size-6"
       )}
-    />
+    >
+      <span
+        className={cn(
+          "step-2 block size-[18px] rounded-full border-2 transition-colors",
+          job.saved
+            ? "border-determination bg-cabinet"
+            : "border-indet bg-transparent group-hover/punch:border-ink"
+        )}
+      />
+    </button>
   );
 }
 
-function StatusPlate({ job }: { job: Job }) {
+function StatusPlate({ job, onUndoApplied }: { job: Job; onUndoApplied: (id: string) => void }) {
   if (job.applied) {
     return (
-      <span className="label-caps border border-locality/50 px-1.5 py-1 text-locality">
-        Applied{job.appliedAt ? ` ${format(new Date(job.appliedAt), "MMM d")}` : ""}
-      </span>
+      <>
+        <span className="label-caps border border-locality/50 px-1.5 py-1 text-locality">
+          Applied{job.appliedAt ? ` ${format(new Date(job.appliedAt), "MMM d")}` : ""}
+        </span>
+        <button
+          type="button"
+          onClick={() => onUndoApplied(job.id)}
+          aria-label={`Undo applied for ${job.roleTitle}`}
+          className="label-caps step-2 min-h-6 px-1.5 text-ink-muted underline decoration-rule transition-colors hover:text-ink"
+        >
+          Undo
+        </button>
+      </>
     );
   }
   if (job.saved) {
@@ -170,11 +183,14 @@ export function JobsTable({
   totalCollected: number;
 }) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const [focusIndex, setFocusIndex] = useState<number>(-1);
+  const [position, setPosition] = useState<LoupePosition | null>(null);
   const markApplied = useJobsStore((s) => s.markApplied);
   const toggleSaved = useJobsStore((s) => s.toggleSaved);
+  const unmarkApplied = useJobsStore((s) => s.unmarkApplied);
+  const clearFilters = useJobsStore((s) => s.clearFilters);
   const containerRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<(HTMLTableRowElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const groups = useMemo(() => groupByCompany(jobs), [jobs]);
 
@@ -203,15 +219,9 @@ export function JobsTable({
     return out;
   }, [groups, expanded, startIndex]);
 
-  // Clamped during render: the sheet can shrink under the cursor (a filter change,
-  // a collapsed cluster) and the focused line must never point past the last row.
-  // Unset seeds to the first real specimen — a cluster row has no punch, no Apply
-  // and nothing determined, so the loupe would advertise an empty band.
-  const firstJobLine = useMemo(() => {
-    const i = lines.findIndex((l) => l.kind === "job");
-    return i < 0 ? -1 : i;
-  }, [lines]);
-  const focus = focusIndex < 0 ? firstJobLine : Math.min(focusIndex, lines.length - 1);
+  // Resolved during render: the sheet can change under the loupe (a filter, a
+  // collapsed group) and it must never point past the last line or at the cut.
+  const focus = resolveLoupe(lines, position);
 
   const toggle = useCallback((company: string) => {
     setExpanded((prev) => {
@@ -222,52 +232,86 @@ export function JobsTable({
     });
   }, []);
 
+  const scrollToLoupe = useRef(false);
+
+  const move = useCallback(
+    (direction: 1 | -1) => {
+      const index = stepLine(lines, focus, direction);
+      if (index < 0 || !lines[index]) return;
+      scrollToLoupe.current = true;
+      setPosition({ key: lines[index].key, index });
+      // A control left focused in the old row would keep answering Enter.
+      containerRef.current?.focus({ preventScroll: true });
+    },
+    [lines, focus]
+  );
+
+  // Tabbing to a control brings the loupe with it, so the marked row and the row being
+  // operated are always the same one. Keyboard only: moving it on a mouse press would
+  // reflow the sheet under the pointer before the click lands.
+  const onLineFocus = useCallback(
+    (e: React.FocusEvent, index: number) => {
+      if (e.target.matches(":focus-visible")) setPosition({ key: lines[index].key, index });
+    },
+    [lines]
+  );
+
+  const undoApplied = useCallback(
+    (id: string) => {
+      unmarkApplied(id);
+      // The Undo control leaves with the plate; keep the keyboard on the sheet.
+      containerRef.current?.focus({ preventScroll: true });
+    },
+    [unmarkApplied]
+  );
+
   // The determination sweep: j/k walk the sheet, s keeps, o opens.
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.target instanceof HTMLElement && ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key;
+      // Enter and Space belong to whichever control has focus.
+      if ((k === "Enter" || k === " ") && e.target !== e.currentTarget) return;
+
       if (k === "j" || k === "ArrowDown") {
         e.preventDefault();
-        setFocusIndex(Math.min(lines.length - 1, focus + 1));
-      } else if (k === "k" || k === "ArrowUp") {
+        move(1);
+        return;
+      }
+      if (k === "k" || k === "ArrowUp") {
         e.preventDefault();
-        setFocusIndex(Math.max(0, focus - 1));
-      } else if (focus >= 0) {
-        const line = lines[focus];
-        if (line.kind === "boundary") {
-          return;
-        }
-        if (line.kind === "job") {
-          if (k === "s") {
-            e.preventDefault();
-            toggleSaved(line.job.id);
-          } else if (k === "x") {
-            e.preventDefault();
-            if (line.job.saved) toggleSaved(line.job.id);
-          } else if (k === "o" || k === "Enter") {
-            e.preventDefault();
-            markApplied(line.job.id);
-            window.open(line.job.url, "_blank", "noopener,noreferrer");
-          }
-        } else if (k === "Enter" || k === " ") {
+        move(-1);
+        return;
+      }
+
+      const line = lines[focus];
+      if (line?.kind === "job") {
+        if (k === "s") {
           e.preventDefault();
-          toggle(line.group.company);
+          toggleSaved(line.job.id);
+        } else if (k === "x") {
+          e.preventDefault();
+          if (line.job.saved) toggleSaved(line.job.id);
+        } else if (k === "o" || k === "Enter") {
+          e.preventDefault();
+          markApplied(line.job.id);
+          window.open(line.job.url, "_blank", "noopener,noreferrer");
         }
+      } else if (line?.kind === "cluster" && (k === "Enter" || k === " ")) {
+        e.preventDefault();
+        toggle(line.group.company);
       }
     },
-    [lines, focus, toggleSaved, markApplied, toggle]
+    [lines, focus, move, toggleSaved, markApplied, toggle]
   );
 
-  // The seeded focus must not yank the page down on mount; only a moved focus scrolls.
-  const mounted = useRef(false);
+  // Only a swept loupe scrolls; a click or a filter change must not yank the page.
+  // The table and the cards are both mounted and the hidden one ignores the call.
   useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
-    if (focus < 0) return;
+    if (!scrollToLoupe.current) return;
+    scrollToLoupe.current = false;
     rowRefs.current[focus]?.scrollIntoView({ block: "nearest" });
+    cardRefs.current[focus]?.scrollIntoView({ block: "nearest" });
   }, [focus]);
 
   if (jobs.length === 0) {
@@ -279,7 +323,12 @@ export function JobsTable({
     ) : (
       <EmptyState
         title="No roles match these filters"
-        subtitle="Loosen the rail on the left — location, function and years of experience narrow the sheet hardest."
+        subtitle="Location, function and years of experience narrow the sheet hardest."
+        action={
+          <Button variant="sheet" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        }
       />
     );
   }
@@ -287,11 +336,11 @@ export function JobsTable({
   return (
     <div
       ref={containerRef}
+      role="group"
       tabIndex={0}
       onKeyDown={onKeyDown}
-      onFocus={() => setFocusIndex((i) => (i < 0 ? 0 : i))}
       aria-label="Collected roles. Press j and k to move, s to save, o to open the posting and mark it applied."
-      className="border border-rule bg-stock focus-visible:outline-2 focus-visible:outline-determination-lit"
+      className="on-stock border border-rule bg-stock focus-visible:outline-2 focus-visible:outline-determination-lit"
     >
       <div className="xl:hidden">
         {lines.map((line, i) => {
@@ -302,10 +351,14 @@ export function JobsTable({
             return (
               <div
                 key={line.key}
-                onClick={() => setFocusIndex(i)}
+                ref={(el) => {
+                  cardRefs.current[i] = el;
+                }}
+                onClick={() => setPosition({ key: line.key, index: i })}
+                onFocus={(e) => onLineFocus(e, i)}
                 className={cn(
-                  "step-2 border-b border-rule p-3 transition-colors",
-                  focused && "border-y-2 border-determination bg-white"
+                  "step-2 p-3 transition-colors",
+                  focused ? "border-y-2 border-determination bg-white" : "border-b border-rule"
                 )}
               >
                 <div className="flex items-baseline gap-2">
@@ -337,17 +390,21 @@ export function JobsTable({
           return (
             <div
               key={line.key}
-              onClick={() => setFocusIndex(i)}
+              ref={(el) => {
+                cardRefs.current[i] = el;
+              }}
+              onClick={() => setPosition({ key: line.key, index: i })}
+                onFocus={(e) => onLineFocus(e, i)}
               className={cn(
-                "step-2 border-b border-rule p-3 transition-colors md:py-2.5",
+                "step-2 p-3 transition-colors md:py-2.5",
                 nested && !focused && "bg-stock-dim/50",
                 nested && "pl-6",
-                focused && "border-y-2 border-determination bg-white"
+                focused ? "border-y-2 border-determination bg-white" : "border-b border-rule"
               )}
             >
               <div className="flex items-start gap-2.5">
                 <span className="pt-0.5">
-                  <Punch job={job} />
+                  <Punch job={job} roomy />
                 </span>
                 <span className="field-num pt-0.5 text-xs text-indet">{number ?? ""}</span>
                 <span className="min-w-0 flex-1">
@@ -370,7 +427,7 @@ export function JobsTable({
                 <div>
                   <dt className="label-caps text-indet">Location</dt>
                   <dd className="mt-0.5">
-                    <Field value={locationLabel(job)} />
+                    <Field value={determinedLocation(job)} />
                   </dd>
                 </div>
                 <div>
@@ -398,7 +455,7 @@ export function JobsTable({
                   <span className="field-num text-xs text-indet">
                     {format(new Date(job.discoveredAt), "MMM d")}
                   </span>
-                  <StatusPlate job={job} />
+                  <StatusPlate job={job} onUndoApplied={undoApplied} />
                 </span>
                 <a
                   href={job.url}
@@ -407,7 +464,7 @@ export function JobsTable({
                   onClick={() => markApplied(job.id)}
                   title="Open the posting and mark it applied"
                   aria-label={`Open ${job.roleTitle} and mark it applied`}
-                  className="label-caps step-2 inline-flex items-center border border-ink-muted px-2.5 py-1.5 text-ink transition-colors hover:bg-ink hover:text-stock"
+                  className="label-caps step-2 inline-flex items-center border border-ink-muted px-3 py-2.5 text-ink transition-colors hover:bg-ink hover:text-stock"
                 >
                   Apply
                 </a>
@@ -467,10 +524,6 @@ export function JobsTable({
 
             if (line.kind === "cluster") {
               const { group, number } = line;
-              const rawFn = commonFunction(group.jobs);
-              const fn = rawFn && rawFn !== "Other" ? rawFn : null;
-              const loc = commonLocation(group.jobs);
-              const found = commonFound(group.jobs);
               const isOpen = expanded.has(group.company);
               return (
                 <tr
@@ -478,7 +531,8 @@ export function JobsTable({
                   ref={(el) => {
                     rowRefs.current[i] = el;
                   }}
-                  onClick={() => setFocusIndex(i)}
+                  onClick={() => setPosition({ key: line.key, index: i })}
+                onFocus={(e) => onLineFocus(e, i)}
                   className={cn(
                     "step-2 border-b border-rule transition-colors last:border-b-0",
                     focused
@@ -505,23 +559,21 @@ export function JobsTable({
                     </button>
                   </td>
                   <td className={CELL}>
-                    <Field value={fn} />
+                    <Field value={summarizeField(group.jobs.map(determinedFunction))} />
                   </td>
                   <td className={CELL}>
-                    <Field value={loc ?? `${group.jobs.length} locations`} />
+                    <Field value={summarizeLocations(group.jobs.map(determinedLocation))} />
                   </td>
                   <td className={CELL}>
-                    <Field value={null} />
+                    <Field value={summarizeField(group.jobs.map(determinedYoe))} className="field-num text-xs" />
                   </td>
                   <td className={CELL}>
-                    <Field value={null} />
+                    <Field value={summarizeField(group.jobs.map(determinedAuth))} />
                   </td>
                   <td className={CELL}>
-                    <Field value={found} className="field-num text-xs text-indet" />
+                    <Field value={summarizeField(group.jobs.map(foundLabel))} className="field-num text-xs text-indet" />
                   </td>
-                  <td className={cn(CELL, "text-right")}>
-                    <Field value={null} />
-                  </td>
+                  <td className={CELL} />
                 </tr>
               );
             }
@@ -543,7 +595,8 @@ export function JobsTable({
                   ref={(el) => {
                     rowRefs.current[i] = el;
                   }}
-                  onClick={() => setFocusIndex(i)}
+                  onClick={() => setPosition({ key: line.key, index: i })}
+                onFocus={(e) => onLineFocus(e, i)}
                   className={cn(
                     "step-2 border-b border-rule transition-colors last:border-b-0",
                     nested && !focused && "bg-stock-dim/50",
@@ -567,7 +620,7 @@ export function JobsTable({
                         {job.roleTitle}
                       </span>
                       <span className="mt-1.5 flex flex-wrap items-center gap-1.5 empty:hidden">
-                        <StatusPlate job={job} />
+                        <StatusPlate job={job} onUndoApplied={undoApplied} />
                       </span>
                     </div>
                   </td>
@@ -575,7 +628,7 @@ export function JobsTable({
                     <Field value={determinedFunction(job)} />
                   </td>
                   <td className={CELL}>
-                    <Field value={locationLabel(job)} />
+                    <Field value={determinedLocation(job)} />
                   </td>
                   <td className={CELL}>
                     <Field value={determinedYoe(job)} className="field-num text-xs" />

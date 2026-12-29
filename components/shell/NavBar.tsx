@@ -37,7 +37,7 @@ export function NavBar() {
           </span>
         </Link>
 
-        <nav className="-mx-4 flex items-stretch border-t border-drawer-edge sm:mx-0 sm:border-t-0">
+        <nav className="-mx-4 flex min-h-11 items-stretch border-t border-drawer-edge sm:mx-0 sm:border-t-0">
           <Link
             href={LINKS[0].href}
             aria-current={pathname === LINKS[0].href ? "page" : undefined}

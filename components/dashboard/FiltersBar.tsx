@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useJobsStore } from "@/store/useJobsStore";
 import { FUNCTION_LABELS } from "@/lib/extract";
 import { COUNTRY_FILTER_OPTIONS, SUGGESTED_CITIES } from "@/lib/locations";
+import { countActiveFilters } from "@/lib/filters";
 import { cn } from "@/lib/cn";
+import { FIELD } from "@/components/ui/field";
 import type { YoeBucket, JobType, WorkMode, WorkAuthorization } from "@/lib/types";
 
 const YOE_OPTIONS: { label: string; value: YoeBucket | "any" }[] = [
@@ -37,9 +39,6 @@ const WORK_AUTHORIZATION_OPTIONS: { label: string; value: WorkAuthorization | "a
   { label: "n/a", value: "n/a" },
 ];
 
-const FIELD =
-  "h-9 w-full border border-drawer-edge bg-cabinet px-2.5 text-sm text-lume step-2 transition-colors hover:border-lume-muted";
-
 function Section({ label, htmlFor, children }: { label: string; htmlFor?: string; children: React.ReactNode }) {
   return (
     <div className="border-t border-drawer-edge px-4 py-2.5 first:border-t-0">
@@ -55,7 +54,8 @@ function Section({ label, htmlFor, children }: { label: string; htmlFor?: string
  *  scanned — the filter set is the instrument, not a drawer you open and close. */
 export function FiltersBar() {
   const [openOnMobile, setOpenOnMobile] = useState(false);
-  const { filters, sources, setFilters } = useJobsStore();
+  const { filters, sources, setFilters, clearFilters, savedOnly, appliedOnly } = useJobsStore();
+  const activeCount = countActiveFilters(filters) + Number(savedOnly) + Number(appliedOnly);
   const industries = Array.from(new Set(sources.map((s) => s.industry).filter((i) => i !== "any"))).sort();
   const usOnly = filters.locationCountry !== "United States";
 
@@ -68,7 +68,9 @@ export function FiltersBar() {
         aria-controls="determination-rail"
         className="label-caps step-2 mb-3 flex w-full items-center justify-between border border-drawer-edge bg-drawer px-4 py-3 text-lume transition-colors hover:border-lume-muted lg:hidden"
       >
-        Filters
+        <span>
+          Filters{activeCount > 0 && <span className="text-lume-muted"> · {activeCount} on</span>}
+        </span>
         <span className="text-lume-muted">{openOnMobile ? "Hide" : "Show"}</span>
       </button>
 
@@ -80,8 +82,19 @@ export function FiltersBar() {
           !openOnMobile && "hidden lg:block"
         )}
       >
-        <div className="border-b border-drawer-edge px-4 py-2.5">
-          <h2 className="label-caps text-lume">Filters</h2>
+        <div className="flex min-h-11 items-center justify-between gap-2 border-b border-drawer-edge pl-4 pr-2">
+          <h2 className="label-caps text-lume">
+            Filters{activeCount > 0 && <span className="text-lume-muted"> · {activeCount} on</span>}
+          </h2>
+          {activeCount > 0 && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="label-caps step-2 px-2 py-2 text-lume-muted underline decoration-drawer-edge transition-colors hover:text-lume"
+            >
+              Clear filters
+            </button>
+          )}
         </div>
 
         <Section label="Search" htmlFor="filter-search">

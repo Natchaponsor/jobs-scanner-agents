@@ -288,7 +288,8 @@ The feel throughout is *instrument, not app*: worded, square, hairline-edged, an
 - **Secondary:** Transparent with a drawer-edge hairline and lume text; hover brightens the border to lume-muted. This is the default variant.
 - **Ghost:** Transparent, no border, lume-muted text brightening to lume on hover.
 - **Danger:** Transparent with a determination-lit hairline at 50% and determination-lit text; hover brings the border to full.
-- **Focus / Disabled:** Global focus-visible ring (2px determination-lit, 2px offset). Disabled drops to 40% opacity and removes pointer events.
+- **Sheet:** The only variant for card stock ground: transparent with an ink-muted hairline and ink text, inverting to an ink face on hover. The others are inked for the cabinet and are illegible on stock.
+- **Focus / Disabled:** Global focus-visible ring (2px determination-lit, 2px offset) on cabinet; inside `.on-stock` surfaces the ring is ink, because the lit red reaches only 2.6:1 there and a red ring would read as a retention mark. Disabled drops to 40% opacity and removes pointer events.
 
 ### Chips
 - **Toggles and city suggestions:** Caps label on a square hairline box. Idle is a drawer-edge border with lume-muted text; selected is a filled card stock face with cabinet ink — the same inversion the segmented control and active nav tab use. State is exposed with `aria-pressed`.
@@ -320,12 +321,18 @@ The dashboard's determination table, and the reason the rest of the system exist
 - **Ground:** Card stock inside a 1px rule border. Column heads sit on a stock-dim band closed by a hairline.
 - **Row:** A determination label. Punch, accession number, collecting locality (company, Archivo Narrow caps) over the determination (role title), then fixed-position fields for function, location, experience, work authorisation, found date, and the worded Apply control.
 - **Empty slot:** An undetermined field renders a 20×1px rule at the field's own position, labelled "Not determined" to assistive tech. Never omitted, never guessed, never a placeholder box.
-- **Punch:** An 18px circle with a 2px ring at the row's left edge. Ringed in rule when released, ringed in determination red with a cabinet-dark centre when retained — always accompanied by the word "Saved" in the row.
-- **Cluster row:** A multi-role company collapses to one line carrying the locality, the role count, and a worded "Show roles / Hide roles" control. Nested child rows sit on stock-dim at 50% with an indented left rule.
+- **Punch:** An 18px circle with a 2px ring at the row's left edge. Ringed in indeterminate when released (`rule` is too faint to find a control by), ringed in determination red with a cabinet-dark centre when retained — always accompanied by the word "Saved" in the row. The hole stays 18px but its button is 24px in the table and 40px on the stacked cards.
+- **Applied plate:** Always followed by a worded "Undo", since opening a posting is what marks it applied.
+- **Cluster row:** A multi-role company collapses to one line carrying the locality, the role count, and a worded "Show roles / Hide roles" control. Its fields state a value only when every role shares it, count distinct locations, and otherwise read "Varies"; the empty slot is kept for fields no role has. Nested child rows sit on stock-dim at 50% with an indented left rule.
 - **Today cut:** One stock-dim band reading "Discovered before today" separates new arrivals from the rest. Worded, never carried by colour.
 - **Focus (the loupe band):** Pure white ground with 2px determination rules top and bottom, opening the determination panel — raw location in mono, industry, work mode, and collected-from in locality teal.
-- **Sweep:** `j`/`k` move the band, `s` retains, `x` releases, `o`/Enter opens and marks applied. The keyboard grammar is printed on the toolbar in plain words.
+- **Sweep:** `j`/`k` move the band, `s` retains, `x` releases, `o`/Enter opens and marks applied. The band steps over the today cut, scrolls into view at every width, and follows keyboard focus into a row; Enter and Space always belong to the focused control. The keyboard grammar is printed on the toolbar in plain words.
 - **Empty state:** The sheet's structure stays visible — a card stock block with six ruled ghost lines beneath the message, so absence is shown as an empty sheet rather than a dashed placeholder box.
+
+### Scan Sources
+- **Switch:** A 48×32px square plate reading "On" (card stock face, cabinet ink) or "Off" (hairline, lume-muted). Never a rounded track and thumb.
+- **Sets:** Collapsed groups with a worded "Show / Hide" and a count in words ("7 of 7 on"). Switching a whole set is an "Turn all on / Turn all off" button, not a switch, because a half-enabled set is neither.
+- **Support state:** "Adapter ready" in locality-lit; "Not yet supported" in the neutral tone, since it is a fact about coverage and not a failure.
 
 ### Transient Slips
 - **Scanning:** A drawer-felt bar reporting the one real number available — elapsed time in locality-lit tabular figures, plus the measured worst case in words. Never a fake percentage or a progress bar.
@@ -357,4 +364,3 @@ The dashboard's determination table, and the reason the rest of the system exist
 - **Don't** introduce a third border weight; 1px is structure, 2px is determination.
 - **Don't** set a count, date, or indicator in mono, or a raw source string in the body face.
 - **Don't** float a control over the sheet; a pinned corner button covers a row's Apply control at every viewport.
-- **Don't** reuse the `--color-bg` / `--color-card` / `--color-accent` compatibility aliases in new work. They exist only to keep the out-of-scope `/sources` route rendering and are not part of this system.

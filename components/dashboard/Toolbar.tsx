@@ -20,7 +20,7 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
   );
 }
 
-export function Toolbar({ resultCount }: { resultCount: number }) {
+export function Toolbar({ resultCount, totalCount }: { resultCount: number; totalCount: number }) {
   const { sortBy, setSortBy, savedOnly, setSavedOnly, appliedOnly, setAppliedOnly, perPage, setPerPage } =
     useJobsStore();
 
@@ -28,7 +28,8 @@ export function Toolbar({ resultCount }: { resultCount: number }) {
     <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-baseline gap-3">
         <p className="label-caps text-lume">
-          <span className="field-num text-sm text-lume">{resultCount.toLocaleString()}</span> roles showing
+          <span className="field-num text-sm text-lume">{resultCount.toLocaleString()}</span>
+          {resultCount < totalCount && <> of {totalCount.toLocaleString()}</>} roles showing
         </p>
         <p className="hidden text-xs text-lume-muted lg:block">
           Click the sheet to sweep it — <span className="field-num">j k</span> move ·{" "}

@@ -184,7 +184,7 @@ export default function DashboardPage() {
         <FiltersBar />
 
         <div className="min-w-0 flex-1">
-          <Toolbar resultCount={filtered.length} />
+          <Toolbar resultCount={filtered.length} totalCount={jobs.length} />
           <JobsTable jobs={pageJobs} startIndex={(currentPage - 1) * perPage} totalCollected={jobs.length} />
 
           {pageCount > 1 && (

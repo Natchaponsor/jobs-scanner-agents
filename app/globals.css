@@ -27,22 +27,6 @@
   --color-locality: #1f5f5a;
   --color-locality-lit: #5fb8b0;
 
-  /* Compatibility aliases, not part of the Specimen Sheet system. The /sources
-     route is outside this redesign's scope but consumes the old token names;
-     these keep it rendering correctly until that surface is rebuilt too. */
-  --color-bg: #151a18;
-  --color-card: #1d2320;
-  --color-panel: #262d29;
-  --color-border: #3a443f;
-  --color-fg: #e8eae4;
-  --color-fg-muted: #9aa49e;
-  --color-fg-subtle: #9aa49e;
-  --color-accent: #5fb8b0;
-  --color-accent-strong: #5fb8b0;
-  --color-accent-tint: #23413e;
-  --color-gain: #5fb8b0;
-  --color-loss: #f0655a;
-
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-narrow: var(--font-archivo-narrow), var(--font-archivo), sans-serif;
   --font-mono: var(--font-spline-mono), ui-monospace, monospace;
@@ -81,6 +65,12 @@
   :focus-visible {
     outline: 2px solid var(--color-determination-lit);
     outline-offset: 2px;
+  }
+
+  /* The lit ring only reaches 2.6:1 on card stock, and a red one would read as a
+     retention mark there, so controls on the sheet are ringed in ink. */
+  .on-stock :focus-visible {
+    outline-color: var(--color-ink);
   }
 
   a {
