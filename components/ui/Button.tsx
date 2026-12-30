@@ -21,15 +21,15 @@ const variantClasses: Record<Variant, string> = {
 };
 
 const sizeClasses: Record<Size, string> = {
-  sm: "h-8 px-3 text-xs gap-1.5",
-  md: "h-10 px-4 text-sm gap-2",
+  sm: "h-8 px-3 gap-1.5",
+  md: "h-10 px-4 gap-2",
 };
 
 export function Button({ className, variant = "secondary", size = "md", ...props }: ButtonProps) {
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center font-narrow font-semibold uppercase tracking-[0.08em]",
+        "label-caps inline-flex items-center justify-center",
         "step-2 transition-colors",
         "disabled:opacity-40 disabled:pointer-events-none",
         variantClasses[variant],

@@ -138,9 +138,9 @@ export function FiltersBar() {
                     aria-pressed={on}
                     onClick={() => setFilters({ locationCity: on ? "" : city })}
                     className={cn(
-                      "label-caps step-2 border px-1.5 py-1 transition-colors",
+                      "label-caps step-2 min-h-6 border px-1.5 py-1 transition-colors",
                       on
-                        ? "border-locality-lit bg-locality-lit/15 text-locality-lit"
+                        ? "border-stock bg-stock text-cabinet"
                         : "border-drawer-edge text-lume-muted hover:text-lume"
                     )}
                   >

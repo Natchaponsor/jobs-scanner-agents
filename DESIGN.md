@@ -283,7 +283,7 @@ The recurring silhouette is the ruled grid: a bordered rectangle subdivided by i
 The feel throughout is *instrument, not app*: worded, square, hairline-edged, and instantaneous. Every interactive element transitions colour only, with `steps(2, end)` over 90ms.
 
 ### Buttons
-- **Shape:** Square (0 radius), 1px border, caps label type tracked 0.08em. Heights 40px (`md`) and 32px (`sm`).
+- **Shape:** Square (0 radius), 1px border, the one caps label size (0.6875rem at 0.1em) in every variant. Size changes the box, never the type: heights 40px (`md`) and 32px (`sm`).
 - **Primary:** Card stock face with cabinet ink and a stock border — deliberately *not* determination red, because red marks what you keep and a button is not a mark. Hover goes to pure white.
 - **Secondary:** Transparent with a drawer-edge hairline and lume text; hover brightens the border to lume-muted. This is the default variant.
 - **Ghost:** Transparent, no border, lume-muted text brightening to lume on hover.
