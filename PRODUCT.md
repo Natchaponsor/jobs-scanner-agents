@@ -41,9 +41,9 @@ alone attributes jobs to roughly 1,300 different real companies.
 
 Two commitments follow from that and are load-bearing, not incidental:
 
-- **Local-first with no backend.** No database, no server-side user state. Every
-  job record, every saved/applied flag and every filter preference lives in that
-  browser's `localStorage`. This holds identically at `localhost:3002` and on a
+- **Local-first with no backend.** No server database, no server-side user state.
+  Every job record and saved/applied flag lives in that browser's IndexedDB, and
+  every filter preference in its `localStorage`. This holds identically at `localhost:3002` and on a
   Vercel deployment.
 - **No bot-mitigation bypass.** Sites behind Cloudflare, Akamai, PerimeterX,
   ALTCHA, Azure Front Door WAF or TLS-fingerprint blocking are left visibly
@@ -60,7 +60,8 @@ per-run cost.
   up to ~70 seconds in testing. `app/api/scan/route.ts` sets `maxDuration = 60`.
 - "Sync GitHub snapshot" is a second, faster async action that fetches
   `data/jobs.json` from `raw.githubusercontent.com` and merges by job id,
-  preserving existing saved/applied state.
+  preserving existing saved/applied state. Postings the snapshot no longer lists
+  are dropped unless they are saved or applied.
 - A GitHub Actions workflow runs the same scan logic daily and commits the
   result to `data/jobs.json`. The repo must be public for the snapshot fetch to
   work.
@@ -99,7 +100,8 @@ Technical constraints that future work must preserve:
   network requests of any kind.
 - Icons from `lucide-react`.
 - State in the existing `zustand` store at `store/useJobsStore.ts` with
-  `localStorage` persistence. A hydration guard is required: persisted state
+  `localStorage` persistence, except jobs, which are too large for it and live in
+  IndexedDB (`lib/jobsDb.ts`). A hydration guard is required: persisted state
   must not render during SSR.
 - No new heavy dependencies. Animation via CSS or the Web Animations API.
 
