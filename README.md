@@ -72,8 +72,9 @@ real companies (see `lib/adapters/githubJobsList.ts`).
   stable-order (a company's position is set by its first occurrence in the current sort), so
   "Company" sort clusters perfectly and "Newest" clusters correctly whenever a company's roles
   were discovered together.
-- Footer with a no-affiliation disclaimer, and a feedback button (bottom-right) linking to
-  this repo's GitHub Issues.
+- Footer with a no-affiliation disclaimer, and a **Feedback** link in the top nav (last item)
+  linking to this repo's GitHub Issues. It used to float in the bottom-right corner; it moved
+  into the nav because a pinned corner button covered a row's Apply control at every viewport.
 
 ## What's actually wired up
 

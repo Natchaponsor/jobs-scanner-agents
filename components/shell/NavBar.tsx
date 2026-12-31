@@ -3,11 +3,11 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Radar, Settings, Download } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useJobsStore } from "@/store/useJobsStore";
 import { filterAndSortJobs } from "@/lib/selectors";
 import { exportJobsToExcel } from "@/lib/excel";
+import { FeedbackButton } from "./FeedbackButton";
 
 const LINKS = [
   { href: "/", label: "Dashboard" },
@@ -24,18 +24,26 @@ export function NavBar() {
   );
 
   return (
-    <header className="border-b border-border bg-white">
-      <div className="mx-auto flex w-full max-w-[1400px] items-center justify-between px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-2">
-          <Radar className="h-5 w-5 text-accent-strong" />
-          <span className="font-serif text-lg font-semibold tracking-tight text-fg">Jobs Scanner Agents</span>
-        </div>
-        <nav className="flex items-center gap-1">
+    <header className="border-b border-drawer-edge bg-drawer">
+      <div className="mx-auto flex w-full max-w-[1460px] flex-col items-stretch justify-between gap-0 px-4 sm:flex-row sm:gap-4 sm:px-6">
+        {/* The mark is a stamp, not a logo: a ruled plate with the name struck into it. */}
+        <Link
+          href="/"
+          className="group flex items-center py-3 sm:py-3"
+          aria-label="Jobs Scanner Agents — dashboard"
+        >
+          <span className="border border-lume-muted px-2.5 py-1.5 step-2 transition-colors group-hover:border-lume">
+            <span className="label-caps block text-lume">Jobs Scanner Agents</span>
+          </span>
+        </Link>
+
+        <nav className="-mx-4 flex min-h-11 items-stretch border-t border-drawer-edge sm:mx-0 sm:border-t-0">
           <Link
             href={LINKS[0].href}
+            aria-current={pathname === LINKS[0].href ? "page" : undefined}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-              pathname === LINKS[0].href ? "bg-accent-tint text-accent-strong" : "text-fg-muted hover:text-fg"
+              "label-caps step-2 flex items-center border-l border-drawer-edge px-4 transition-colors",
+              pathname === LINKS[0].href ? "bg-stock text-cabinet" : "text-lume-muted hover:text-lume"
             )}
           >
             {LINKS[0].label}
@@ -46,29 +54,25 @@ export function NavBar() {
               type="button"
               onClick={() => exportJobsToExcel(visibleJobs)}
               disabled={visibleJobs.length === 0}
-              aria-label="Export visible roles to Excel"
-              title="Export visible roles to Excel"
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-fg-muted transition-colors hover:text-fg disabled:cursor-not-allowed disabled:opacity-40"
+              title="Export the roles currently showing to an Excel file"
+              className="label-caps step-2 flex items-center border-l border-drawer-edge px-4 text-lume-muted transition-colors hover:text-lume disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <span className="inline-flex items-center gap-1.5">
-                <Download className="h-3.5 w-3.5" />
-                Export
-              </span>
+              Export
             </button>
           )}
 
           <Link
             href={LINKS[1].href}
+            aria-current={pathname === LINKS[1].href ? "page" : undefined}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-              pathname === LINKS[1].href ? "bg-accent-tint text-accent-strong" : "text-fg-muted hover:text-fg"
+              "label-caps step-2 flex items-center border-l border-drawer-edge px-4 transition-colors",
+              pathname === LINKS[1].href ? "bg-stock text-cabinet" : "text-lume-muted hover:text-lume"
             )}
           >
-            <span className="inline-flex items-center gap-1.5">
-              <Settings className="h-3.5 w-3.5" />
-              {LINKS[1].label}
-            </span>
+            {LINKS[1].label}
           </Link>
+
+          <FeedbackButton />
         </nav>
       </div>
     </header>

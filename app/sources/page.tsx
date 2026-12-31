@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
+import { useId, useState } from "react";
 import { useJobsStore } from "@/store/useJobsStore";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 import { WORKING_ADAPTER_TYPES } from "@/lib/types";
 import type { BigCategory, ScanSource, SourceGroup } from "@/lib/types";
@@ -32,179 +32,196 @@ function isWorking(source: ScanSource) {
   return WORKING_ADAPTER_TYPES.includes(source.adapterType);
 }
 
-function Toggle({ on, disabled, onClick, label }: { on: boolean; disabled?: boolean; onClick: () => void; label: string }) {
+/** On and off as words on a square plate, filled with card stock when on: the same
+ *  inversion every other selected control in the cabinet uses. */
+function SourceSwitch({ source }: { source: ScanSource }) {
+  const toggleSource = useJobsStore((s) => s.toggleSource);
   return (
     <button
       type="button"
       role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={onClick}
-      disabled={disabled}
+      aria-checked={source.enabled}
+      aria-label={`Scan ${source.name}`}
+      onClick={() => toggleSource(source.id)}
+      disabled={!isWorking(source)}
       className={cn(
-        "relative h-6 w-11 shrink-0 rounded-full border transition-colors duration-200 ease-in-out",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+        "label-caps step-2 h-8 w-12 shrink-0 border transition-colors",
         "disabled:cursor-not-allowed disabled:opacity-40",
-        on ? "border-accent bg-accent" : "border-border bg-panel"
+        source.enabled
+          ? "border-stock bg-stock text-cabinet"
+          : "border-drawer-edge text-lume-muted enabled:hover:border-lume-muted enabled:hover:text-lume"
       )}
     >
-      <span
-        className={cn(
-          "absolute top-0.5 left-0.5 h-4.5 w-4.5 rounded-full bg-white shadow-md ring-1 ring-black/10 transition-transform duration-200 ease-in-out",
-          on ? "translate-x-5" : "translate-x-0"
-        )}
-      />
+      {source.enabled ? "On" : "Off"}
     </button>
   );
 }
 
 function SourceRow({ source }: { source: ScanSource }) {
-  const { toggleSource, removeSource } = useJobsStore();
-  const working = isWorking(source);
+  const removeSource = useJobsStore((s) => s.removeSource);
+  const locations = source.majorLocations ?? [];
 
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-border/60 py-3 last:border-0">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium text-fg">{source.name}</span>
-          {working ? <Badge tone="new">adapter ready</Badge> : <Badge tone="warn">not yet supported</Badge>}
-        </div>
-        {source.majorLocations && source.majorLocations.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {source.majorLocations.map((loc) => (
-              <span
-                key={loc}
-                className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-fg-muted"
-              >
-                {countryCode(loc)}
-              </span>
-            ))}
-          </div>
+    <li className="flex items-center justify-between gap-3 border-t border-drawer-edge py-2.5">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+        <span className="text-sm text-lume">{source.name}</span>
+        {locations.length > 0 && (
+          <span className="text-xs text-lume-muted">
+            <span aria-hidden="true">{locations.map(countryCode).join(" · ")}</span>
+            <span className="sr-only">{locations.join(", ")}</span>
+          </span>
         )}
+        {isWorking(source) ? <Badge tone="new">Adapter ready</Badge> : <Badge>Not yet supported</Badge>}
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <Toggle
-          on={source.enabled}
-          disabled={!working}
-          onClick={() => toggleSource(source.id)}
-          label={`${source.enabled ? "Disable" : "Enable"} ${source.name}`}
-        />
         {!source.isDefault && (
-          <button
-            type="button"
+          <Button
+            variant="danger"
+            size="sm"
             onClick={() => removeSource(source.id)}
-            className="shrink-0 text-fg-subtle hover:text-loss"
-            aria-label="Remove source"
+            aria-label={`Remove ${source.name}`}
           >
-            <Trash2 className="h-4 w-4" />
-          </button>
+            Remove
+          </Button>
         )}
+        <SourceSwitch source={source} />
       </div>
-    </div>
+    </li>
   );
 }
 
-/** A collapsible leaf group: header row (chevron, title, on-count, optional master toggle)
- *  plus its rows, indented underneath. No box/border-all-sides treatment — a bottom hairline
- *  is the only separator, so nesting reads through typography and indentation rather than
- *  stacked rectangles. Used for Social media, each Career sites subcategory, and Custom
- *  sources. */
-function CollapsibleGroup({
+/** The worded show/hide head shared by both levels of nesting. */
+function GroupHead({
   title,
-  emptyLabel = "No working adapters yet",
-  sources,
-  onToggleAll,
+  detail,
+  open,
+  controls,
+  onToggle,
+  lead,
 }: {
   title: string;
-  emptyLabel?: string;
-  sources: ScanSource[];
-  onToggleAll?: (enabled: boolean) => void;
+  detail: string;
+  open: boolean;
+  controls: string;
+  onToggle: () => void;
+  lead?: boolean;
 }) {
-  const [collapsed, setCollapsed] = useState(true);
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-controls={controls}
+      className="group min-w-0 flex-1 py-3 text-left"
+    >
+      <span
+        className={cn(
+          "block text-lume",
+          lead ? "font-narrow text-[15px] font-bold uppercase leading-tight tracking-[0.06em]" : "text-sm"
+        )}
+      >
+        {title}
+      </span>
+      <span className="mt-1 block text-[13px] text-lume-muted">
+        {detail} ·{" "}
+        <span className="underline decoration-lume-muted/50 group-hover:text-lume">{open ? "Hide" : "Show"}</span>
+      </span>
+    </button>
+  );
+}
+
+/** One named set of sources. Turning the whole set on or off is an action with its own
+ *  words rather than a switch, because a half-enabled set is neither on nor off. */
+function SourceSet({
+  title,
+  sources,
+  onSetAll,
+}: {
+  title: string;
+  sources: ScanSource[];
+  onSetAll?: (enabled: boolean) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
   const working = sources.filter(isWorking);
   const onCount = working.filter((s) => s.enabled).length;
   const allOn = working.length > 0 && onCount === working.length;
 
   return (
-    <div className="border-b border-border py-3 last:border-0 last:pb-0">
+    <div className="border-t border-drawer-edge">
       <div className="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => setCollapsed((v) => !v)}
-          className="flex min-w-0 flex-1 items-center gap-2 text-left"
-        >
-          {collapsed ? <ChevronDown className="h-4 w-4 shrink-0 text-fg-subtle" /> : <ChevronUp className="h-4 w-4 shrink-0 text-fg-subtle" />}
-          <span className="min-w-0">
-            <span className="block truncate font-medium text-fg">{title}</span>
-            <span className="block text-xs text-fg-muted">
-              {working.length > 0 ? `${onCount}/${working.length} on` : emptyLabel}
-            </span>
-          </span>
-        </button>
-        <Toggle
-          on={allOn}
-          disabled={working.length === 0 || !onToggleAll}
-          onClick={() => onToggleAll?.(!allOn)}
-          label={`${allOn ? "Disable" : "Enable"} all ${title} sources`}
+        <GroupHead
+          title={title}
+          detail={working.length > 0 ? `${onCount} of ${working.length} on` : "No working adapters yet"}
+          open={open}
+          controls={id}
+          onToggle={() => setOpen((v) => !v)}
         />
+        {onSetAll && working.length > 0 && (
+          <Button
+            size="sm"
+            className="shrink-0"
+            onClick={() => onSetAll(!allOn)}
+            aria-label={`Turn all ${allOn ? "off" : "on"}: ${title}`}
+          >
+            {allOn ? "Turn all off" : "Turn all on"}
+          </Button>
+        )}
       </div>
-      {!collapsed && (
-        <div className="mt-2 pl-6">
-          {sources.map((s) => (
-            <SourceRow key={s.id} source={s} />
-          ))}
-        </div>
-      )}
+      <ul id={id} hidden={!open} className="mb-3 border-l border-drawer-edge pl-4">
+        {open && sources.map((s) => <SourceRow key={s.id} source={s} />)}
+      </ul>
     </div>
   );
 }
 
-function BigCategorySection({ category, sourcesByGroup }: { category: BigCategory; sourcesByGroup: Map<SourceGroup, ScanSource[]> }) {
-  const [collapsed, setCollapsed] = useState(true);
-  const { setGroupEnabled } = useJobsStore();
+function BigCategorySection({
+  category,
+  sourcesByGroup,
+}: {
+  category: BigCategory;
+  sourcesByGroup: Map<SourceGroup, ScanSource[]>;
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const setGroupEnabled = useJobsStore((s) => s.setGroupEnabled);
   const groups = GROUPS_BY_BIG_CATEGORY[category].filter((g) => (sourcesByGroup.get(g)?.length ?? 0) > 0);
   if (groups.length === 0) return null;
 
-  const allSources = groups.flatMap((g) => sourcesByGroup.get(g) ?? []);
-  const working = allSources.filter(isWorking);
+  const working = groups.flatMap((g) => sourcesByGroup.get(g) ?? []).filter(isWorking);
   const onCount = working.filter((s) => s.enabled).length;
 
   return (
-    <div className="border-t border-border pt-5 pb-5 first:border-t-0 first:pt-0 last:pb-0">
-      <button
-        type="button"
-        onClick={() => setCollapsed((v) => !v)}
-        className="flex w-full items-center gap-2 text-left"
-      >
-        {collapsed ? <ChevronDown className="h-4 w-4 shrink-0 text-fg-subtle" /> : <ChevronUp className="h-4 w-4 shrink-0 text-fg-subtle" />}
-        <span className="min-w-0">
-          <span className="block font-serif text-base font-semibold text-fg">{category}</span>
-          <span className="block text-sm text-fg-muted">
-            {groups.length} subcategor{groups.length === 1 ? "y" : "ies"} · {onCount}/{working.length} sources on
-          </span>
-        </span>
-      </button>
-      {!collapsed && (
-        <div className="mt-3 pl-4">
-          {groups.map((group) => (
-            <CollapsibleGroup
-              key={group}
-              title={group}
-              sources={sourcesByGroup.get(group) ?? []}
-              onToggleAll={(enabled) => setGroupEnabled(group, enabled)}
-            />
-          ))}
-        </div>
-      )}
+    <div className="border-t border-drawer-edge">
+      <div className="flex">
+        <GroupHead
+          lead
+          title={category}
+          detail={`${onCount} of ${working.length} on, in ${groups.length} set${groups.length === 1 ? "" : "s"}`}
+          open={open}
+          controls={id}
+          onToggle={() => setOpen((v) => !v)}
+        />
+      </div>
+      <div id={id} hidden={!open} className="mb-3 border-l border-drawer-edge pl-4">
+        {groups.map((group) => (
+          <SourceSet
+            key={group}
+            title={group}
+            sources={sourcesByGroup.get(group) ?? []}
+            onSetAll={(enabled) => setGroupEnabled(group, enabled)}
+          />
+        ))}
+      </div>
     </div>
   );
 }
 
-function SectionHeading({ title, description }: { title: string; description: string }) {
+function PanelHead({ title, description }: { title: string; description: string }) {
   return (
-    <div className="mb-4">
-      <h2 className="font-serif text-lg font-semibold tracking-tight text-fg">{title}</h2>
-      <p className="mt-1 text-sm text-fg-muted">{description}</p>
+    <div className="pb-4">
+      <h2 className="font-narrow text-lg font-semibold tracking-tight text-lume">{title}</h2>
+      <p className="mt-1 max-w-[68ch] text-sm text-lume-muted">{description}</p>
     </div>
   );
 }
@@ -214,96 +231,102 @@ export default function SourcesPage() {
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
 
-  if (!hasHydrated) return <div className="text-sm text-fg-muted">Loading…</div>;
+  if (!hasHydrated) {
+    return (
+      <div className="border border-drawer-edge bg-drawer px-4 py-3">
+        <p className="label-caps text-lume-muted">Opening the drawer…</p>
+      </div>
+    );
+  }
 
   const social = sources.filter((s) => s.category === "social");
   const company = sources.filter((s) => s.category === "company");
-  const defaultCompany = company.filter((s) => s.isDefault);
   const customCompany = company.filter((s) => !s.isDefault);
   const sourcesByGroup = new Map<SourceGroup, ScanSource[]>();
-  for (const s of defaultCompany) {
-    if (!s.group) continue;
+  for (const s of company) {
+    if (!s.isDefault || !s.group) continue;
     sourcesByGroup.set(s.group, [...(sourcesByGroup.get(s.group) ?? []), s]);
   }
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="font-serif text-2xl font-semibold tracking-tight text-fg">Scan sources</h1>
-        <p className="text-sm text-fg-muted">
-          Choose what the scanner looks at. Sources marked &ldquo;not yet supported&rdquo; are custom career
-          sites that need a per-company scraper — toggling stays off until one is wired up.
+    <div>
+      <header className="mb-4 border-b border-drawer-edge pb-4">
+        <h1 className="font-narrow text-2xl font-bold uppercase tracking-[0.04em] text-lume">Scan sources</h1>
+        <p className="mt-1 max-w-[68ch] text-sm text-lume-muted">
+          Choose what the scanner looks at. A source marked &ldquo;Not yet supported&rdquo; needs its own
+          adapter and stays off until one is written.
         </p>
+      </header>
+
+      <div className="space-y-4">
+        <Card>
+          <PanelHead
+            title="Community feeds and job boards"
+            description="Postings gathered by someone other than the hiring company. The README records why most job boards are not automated."
+          />
+          <SourceSet title="All feeds and boards" sources={social} />
+        </Card>
+
+        <Card>
+          <PanelHead
+            title="Career sites"
+            description="Companies' own career pages, grouped by industry. Turn on a whole set or one company at a time."
+          />
+          {BIG_CATEGORY_ORDER.map((category) => (
+            <BigCategorySection key={category} category={category} sourcesByGroup={sourcesByGroup} />
+          ))}
+        </Card>
+
+        <Card>
+          <PanelHead
+            title="Add a company"
+            description="Records a company you want covered. It is listed as not yet supported until an adapter is written for its site."
+          />
+          {customCompany.length > 0 && <SourceSet title="Companies you added" sources={customCompany} />}
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!name.trim() || !url.trim()) return;
+              addCustomSource(name.trim(), url.trim());
+              setName("");
+              setUrl("");
+            }}
+            className="flex flex-wrap items-end gap-3 border-t border-drawer-edge pt-4"
+          >
+            <div className="w-full sm:w-56">
+              <label htmlFor="source-name" className="label-caps mb-1.5 block text-lume-muted">
+                Company name
+              </label>
+              <input
+                id="source-name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ramp"
+                className={FIELD}
+              />
+            </div>
+            <div className="w-full sm:w-80">
+              <label htmlFor="source-url" className="label-caps mb-1.5 block text-lume-muted">
+                Career site address
+              </label>
+              <input
+                id="source-url"
+                required
+                inputMode="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://ramp.com/careers"
+                className={FIELD}
+              />
+            </div>
+            <Button type="submit" className="h-9!">
+              Add company
+            </Button>
+          </form>
+        </Card>
       </div>
-
-      <Card>
-        <SectionHeading
-          title="Social platforms"
-          description="Job boards, not individual companies — see README for why these aren't automated."
-        />
-        <CollapsibleGroup
-          title="Social media"
-          emptyLabel="Disabled by default — see README for why LinkedIn/Handshake/Glassdoor aren't automated."
-          sources={social}
-        />
-      </Card>
-
-      <Card>
-        <SectionHeading
-          title="Career sites"
-          description="Individual companies' own career pages, nested under big categories — each subcategory has its own on/off-all toggle."
-        />
-        {BIG_CATEGORY_ORDER.map((category) => (
-          <BigCategorySection key={category} category={category} sourcesByGroup={sourcesByGroup} />
-        ))}
-      </Card>
-
-      <Card>
-        <SectionHeading title="Additional company" description="Add more company to your scanner here" />
-        {customCompany.length > 0 && <CollapsibleGroup title="Custom sources" sources={customCompany} />}
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!name.trim() || !url.trim()) return;
-            addCustomSource(name.trim(), url.trim());
-            setName("");
-            setUrl("");
-          }}
-          className="mt-4 flex flex-wrap items-end gap-3"
-        >
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-fg-subtle">
-              Company name
-            </label>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Ramp"
-              className="h-10 w-48 rounded-lg border border-border bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-fg-subtle">
-              Career site URL
-            </label>
-            <input
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://..."
-              className="h-10 w-64 rounded-lg border border-border bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
-            />
-          </div>
-          <Button type="submit" variant="secondary">
-            <Plus className="h-4 w-4" />
-            Add
-          </Button>
-        </form>
-        <p className="mt-2 text-xs text-fg-subtle">
-          Added as &ldquo;not yet supported&rdquo; until a matching adapter (Greenhouse/Workday/etc.) is confirmed
-          and wired up for it.
-        </p>
-      </Card>
     </div>
   );
 }

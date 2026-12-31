@@ -9,15 +9,17 @@ interface SegmentedProps<T extends string> {
 
 export function Segmented<T extends string>({ value, onChange, options, className }: SegmentedProps<T>) {
   return (
-    <div className={cn("inline-flex items-center rounded-lg border border-border bg-panel p-0.5", className)}>
-      {options.map((opt) => (
+    <div className={cn("inline-flex items-center border border-drawer-edge", className)}>
+      {options.map((opt, i) => (
         <button
           key={opt.value}
           type="button"
           onClick={() => onChange(opt.value)}
+          aria-pressed={value === opt.value}
           className={cn(
-            "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-            value === opt.value ? "bg-white text-accent-strong shadow-sm" : "text-fg-muted hover:text-fg"
+            "label-caps step-2 px-3 py-2 transition-colors",
+            i > 0 && "border-l border-drawer-edge",
+            value === opt.value ? "bg-stock text-cabinet" : "text-lume-muted hover:text-lume"
           )}
         >
           {opt.label}

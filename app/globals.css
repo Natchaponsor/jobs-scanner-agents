@@ -1,45 +1,161 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #f7f8fb;
-  --color-card: #ffffff;
-  --color-panel: #eef1f8;
-  --color-border: #c3cbdb;
-  --color-fg: #1a2b4c;
-  --color-fg-muted: #5b6b8c;
-  --color-fg-subtle: #8993ab;
-  --color-accent: #5b7fdb;
-  --color-accent-strong: #3956b8;
-  --color-accent-tint: #eaf0fe;
-  --color-gain: #2f9e63;
-  --color-loss: #d0574a;
+  /* Cabinet — the drawer the sheet lives in. Dark because the use scene is an
+     evening session of long, dense reading, not because dark is a style. */
+  --color-cabinet: #151a18;
+  --color-drawer: #1d2320;
+  --color-drawer-edge: #3a443f;
 
-  --font-serif: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Card stock — every label surface. Cool bone, never cream. */
+  --color-stock: #e8eae4;
+  --color-stock-dim: #d7dbd3;
+  --color-rule: #b9bfb4;
+
+  /* Ink on stock */
+  --color-ink: #171c1a;
+  --color-ink-muted: #454e49;
+  --color-indet: #535c57;
+
+  /* Ink on cabinet */
+  --color-lume: #e8eae4;
+  --color-lume-muted: #8a948e;
+
+  /* Signals. Each has exactly one job and is never the only carrier of it. */
+  --color-determination: #b4261e;
+  --color-determination-lit: #f0655a;
+  --color-locality: #1f5f5a;
+  --color-locality-lit: #5fb8b0;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-narrow: var(--font-archivo-narrow), var(--font-archivo), sans-serif;
+  --font-mono: var(--font-spline-mono), ui-monospace, monospace;
 }
 
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--color-drawer-edge);
   }
 
   html {
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   body {
-    background: var(--color-bg);
-    color: var(--color-fg);
-    font-feature-settings: "tnum" 1, "lnum" 1;
+    background: var(--color-cabinet);
+    color: var(--color-lume);
+    font-feature-settings: "tnum" 1, "lnum" 1, "ss01" 1;
   }
 
+  /* Browser surfaces are part of the sheet. */
   ::selection {
-    background: var(--color-accent);
-    color: #ffffff;
+    background: var(--color-determination);
+    color: var(--color-stock);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-determination-lit);
+  }
+
+  input::placeholder {
+    color: var(--color-lume-muted);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-determination-lit);
+    outline-offset: 2px;
+  }
+
+  /* The lit ring only reaches 2.6:1 on card stock, and a red one would read as a
+     retention mark there, so controls on the sheet are ringed in ink. */
+  .on-stock :focus-visible {
+    outline-color: var(--color-ink);
+  }
+
+  a {
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-drawer-edge) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-drawer-edge);
+    border: 3px solid var(--color-cabinet);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #4c5852;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* Native selects render their popup with the page's color-scheme; keep the
+     closed control in the sheet's own ink. */
+  select option {
+    background: var(--color-drawer);
+    color: var(--color-lume);
   }
 }
 
 @layer utilities {
+  /* Column heads and label fields: narrow caps, tracked, one size. */
+  .label-caps {
+    font-family: var(--font-narrow);
+    font-weight: 600;
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+
+  /* Mono is reserved for raw source values and adapter identifiers. */
+  .field-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* Counts, dates and indicators stay in Archivo's own tabular figures. */
+  .field-num {
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.005em;
+  }
+
+  /* An undetermined field is shown, never omitted: a ruled empty slot. */
+  .slot-empty::before {
+    content: "";
+    display: block;
+    width: 1.25rem;
+    height: 1px;
+    background: var(--color-rule);
+  }
+
+  .slot-empty-dark::before {
+    content: "";
+    display: block;
+    width: 1.25rem;
+    height: 1px;
+    background: var(--color-drawer-edge);
+  }
+
+  /* Every state change steps in two frames; nothing eases, nothing fades. */
+  .step-2 {
+    transition-timing-function: steps(2, end);
+    transition-duration: 90ms;
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

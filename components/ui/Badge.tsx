@@ -7,21 +7,18 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: Tone;
 }
 
+/** A label plate: square, ruled, set in narrow caps. Sits on dark panels. */
 const toneClasses: Record<Tone, string> = {
-  neutral: "bg-panel text-fg-muted border-border",
-  accent: "bg-accent-tint text-accent-strong border-accent/30",
-  new: "bg-gain/10 text-gain border-gain/30",
-  warn: "bg-loss/10 text-loss border-loss/30",
+  neutral: "border-drawer-edge text-lume-muted",
+  accent: "border-locality-lit/50 text-locality-lit",
+  new: "border-locality-lit/50 text-locality-lit",
+  warn: "border-determination-lit/50 text-determination-lit",
 };
 
 export function Badge({ className, tone = "neutral", ...props }: BadgeProps) {
   return (
     <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
-        toneClasses[tone],
-        className
-      )}
+      className={cn("label-caps inline-flex items-center gap-1 border px-1.5 py-1", toneClasses[tone], className)}
       {...props}
     />
   );

@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import { useJobsStore } from "@/store/useJobsStore";
 import { FUNCTION_LABELS } from "@/lib/extract";
 import { COUNTRY_FILTER_OPTIONS, SUGGESTED_CITIES } from "@/lib/locations";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
+import { countActiveFilters } from "@/lib/filters";
 import { cn } from "@/lib/cn";
+import { FIELD } from "@/components/ui/field";
 import type { YoeBucket, JobType, WorkMode, WorkAuthorization } from "@/lib/types";
 
 const YOE_OPTIONS: { label: string; value: YoeBucket | "any" }[] = [
@@ -40,76 +39,125 @@ const WORK_AUTHORIZATION_OPTIONS: { label: string; value: WorkAuthorization | "a
   { label: "n/a", value: "n/a" },
 ];
 
-function fieldClass() {
-  return "h-10 w-full rounded-lg border border-border bg-white px-3 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-accent";
+function Section({ label, htmlFor, children }: { label: string; htmlFor?: string; children: React.ReactNode }) {
+  return (
+    <div className="border-t border-drawer-edge px-4 py-2.5 first:border-t-0">
+      <label htmlFor={htmlFor} className="label-caps mb-1.5 block text-lume-muted">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
 }
 
+/** The determination rail. Every filter stays visible while the sheet is being
+ *  scanned — the filter set is the instrument, not a drawer you open and close. */
 export function FiltersBar() {
-  const [showMore, setShowMore] = useState(false);
-  const { filters, sources, setFilters } = useJobsStore();
+  const [openOnMobile, setOpenOnMobile] = useState(false);
+  const { filters, sources, setFilters, clearFilters, savedOnly, appliedOnly } = useJobsStore();
+  const activeCount = countActiveFilters(filters) + Number(savedOnly) + Number(appliedOnly);
   const industries = Array.from(new Set(sources.map((s) => s.industry).filter((i) => i !== "any"))).sort();
+  const usOnly = filters.locationCountry !== "United States";
 
   return (
-    <Card className="mb-4">
-      <div className="relative mb-4">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle" />
-        <input
-          value={filters.search}
-          onChange={(e) => setFilters({ search: e.target.value })}
-          placeholder="Search by company or role"
-          className={`${fieldClass()} pl-9`}
-        />
-      </div>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpenOnMobile((v) => !v)}
+        aria-expanded={openOnMobile}
+        aria-controls="determination-rail"
+        className="label-caps step-2 mb-3 flex w-full items-center justify-between border border-drawer-edge bg-drawer px-4 py-3 text-lume transition-colors hover:border-lume-muted lg:hidden"
+      >
+        <span>
+          Filters{activeCount > 0 && <span className="text-lume-muted"> · {activeCount} on</span>}
+        </span>
+        <span className="text-lume-muted">{openOnMobile ? "Hide" : "Show"}</span>
+      </button>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-fg-subtle">Location</label>
-          <div className="flex gap-2">
-            <select
-              value={filters.locationCountry}
-              onChange={(e) => setFilters({ locationCountry: e.target.value, locationCity: "" })}
-              className={fieldClass()}
+      <aside
+        id="determination-rail"
+        className={cn(
+          "border border-drawer-edge bg-drawer",
+          "lg:sticky lg:top-5 lg:max-h-[calc(100vh-3rem)] lg:w-[260px] lg:shrink-0 lg:self-start lg:overflow-y-auto",
+          !openOnMobile && "hidden lg:block"
+        )}
+      >
+        <div className="flex min-h-11 items-center justify-between gap-2 border-b border-drawer-edge pl-4 pr-2">
+          <h2 className="label-caps text-lume">
+            Filters{activeCount > 0 && <span className="text-lume-muted"> · {activeCount} on</span>}
+          </h2>
+          {activeCount > 0 && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="label-caps step-2 px-2 py-2 text-lume-muted underline decoration-drawer-edge transition-colors hover:text-lume"
             >
-              {COUNTRY_FILTER_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            <input
-              value={filters.locationCity}
-              onChange={(e) => setFilters({ locationCity: e.target.value })}
-              placeholder="City or state"
-              className={fieldClass()}
-            />
-          </div>
-          {SUGGESTED_CITIES[filters.locationCountry] && (
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {SUGGESTED_CITIES[filters.locationCountry].map((city) => (
-                <button
-                  key={city}
-                  type="button"
-                  onClick={() => setFilters({ locationCity: city })}
-                  className={cn(
-                    "rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors",
-                    filters.locationCity === city
-                      ? "border-accent bg-accent-tint text-accent-strong"
-                      : "border-border text-fg-muted hover:text-fg"
-                  )}
-                >
-                  {city}
-                </button>
-              ))}
-            </div>
+              Clear filters
+            </button>
           )}
         </div>
 
-        <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-fg-subtle">Function</label>
+        <Section label="Search" htmlFor="filter-search">
+          <input
+            id="filter-search"
+            value={filters.search}
+            onChange={(e) => setFilters({ search: e.target.value })}
+            placeholder="Company or role"
+            className={FIELD}
+          />
+        </Section>
+
+        <Section label="Location" htmlFor="filter-country">
           <select
+            id="filter-country"
+            value={filters.locationCountry}
+            onChange={(e) => setFilters({ locationCountry: e.target.value, locationCity: "" })}
+            className={FIELD}
+          >
+            {COUNTRY_FILTER_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <input
+            value={filters.locationCity}
+            onChange={(e) => setFilters({ locationCity: e.target.value })}
+            placeholder="City or state"
+            aria-label="City or state"
+            className={cn(FIELD, "mt-1.5")}
+          />
+          {SUGGESTED_CITIES[filters.locationCountry] && (
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {SUGGESTED_CITIES[filters.locationCountry].map((city) => {
+                const on = filters.locationCity === city;
+                return (
+                  <button
+                    key={city}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setFilters({ locationCity: on ? "" : city })}
+                    className={cn(
+                      "label-caps step-2 min-h-6 border px-1.5 py-1 transition-colors",
+                      on
+                        ? "border-stock bg-stock text-cabinet"
+                        : "border-drawer-edge text-lume-muted hover:text-lume"
+                    )}
+                  >
+                    {city}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </Section>
+
+        <Section label="Function" htmlFor="filter-function">
+          <select
+            id="filter-function"
             value={filters.function}
             onChange={(e) => setFilters({ function: e.target.value })}
-            className={fieldClass()}
+            className={FIELD}
           >
             <option value="any">Any function</option>
             {FUNCTION_LABELS.map((f) => (
@@ -118,16 +166,14 @@ export function FiltersBar() {
               </option>
             ))}
           </select>
-        </div>
+        </Section>
 
-        <div>
-          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-fg-subtle">
-            Years of experience
-          </label>
+        <Section label="Years of experience" htmlFor="filter-yoe">
           <select
+            id="filter-yoe"
             value={filters.yearsExperience}
             onChange={(e) => setFilters({ yearsExperience: e.target.value as YoeBucket | "any" })}
-            className={fieldClass()}
+            className={FIELD}
           >
             {YOE_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
@@ -135,81 +181,76 @@ export function FiltersBar() {
               </option>
             ))}
           </select>
-        </div>
-      </div>
+        </Section>
 
-      <Button variant="ghost" size="sm" className="mt-3" onClick={() => setShowMore((v) => !v)}>
-        More filters
-        {showMore ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-      </Button>
+        <Section label="Job type" htmlFor="filter-jobtype">
+          <select
+            id="filter-jobtype"
+            value={filters.jobType}
+            onChange={(e) => setFilters({ jobType: e.target.value as JobType | "any" })}
+            className={FIELD}
+          >
+            {JOB_TYPE_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </Section>
 
-      {showMore && (
-        <div className="mt-3 grid grid-cols-1 gap-3 border-t border-border pt-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-fg-subtle">Job type</label>
-            <select
-              value={filters.jobType}
-              onChange={(e) => setFilters({ jobType: e.target.value as JobType | "any" })}
-              className={fieldClass()}
-            >
-              {JOB_TYPE_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-fg-subtle">Work mode</label>
-            <select
-              value={filters.workMode}
-              onChange={(e) => setFilters({ workMode: e.target.value as WorkMode | "any" })}
-              className={fieldClass()}
-            >
-              {WORK_MODE_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-fg-subtle">
-              Work authorization
-            </label>
-            <select
-              value={filters.workAuthorization}
-              onChange={(e) => setFilters({ workAuthorization: e.target.value as WorkAuthorization | "any" })}
-              disabled={filters.locationCountry !== "United States"}
-              className={cn(fieldClass(), "disabled:cursor-not-allowed disabled:opacity-50")}
-            >
-              {WORK_AUTHORIZATION_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            {filters.locationCountry !== "United States" && (
-              <p className="mt-1 text-xs text-fg-subtle">US jobs only</p>
-            )}
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-fg-subtle">Industry</label>
-            <select
-              value={filters.industry}
-              onChange={(e) => setFilters({ industry: e.target.value })}
-              className={fieldClass()}
-            >
-              <option value="any">Any industry</option>
-              {industries.map((i) => (
-                <option key={i} value={i}>
-                  {i}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      )}
-    </Card>
+        <Section label="Work mode" htmlFor="filter-workmode">
+          <select
+            id="filter-workmode"
+            value={filters.workMode}
+            onChange={(e) => setFilters({ workMode: e.target.value as WorkMode | "any" })}
+            className={FIELD}
+          >
+            {WORK_MODE_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </Section>
+
+        <Section label="Work authorization" htmlFor="filter-workauth">
+          <select
+            id="filter-workauth"
+            value={filters.workAuthorization}
+            onChange={(e) => setFilters({ workAuthorization: e.target.value as WorkAuthorization | "any" })}
+            disabled={usOnly}
+            aria-describedby={usOnly ? "workauth-note" : undefined}
+            className={cn(FIELD, "disabled:cursor-not-allowed disabled:opacity-40")}
+          >
+            {WORK_AUTHORIZATION_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          {usOnly && (
+            <p id="workauth-note" className="mt-2 text-xs leading-snug text-lume-muted">
+              Inferred for US postings only. Set Location to United States to use this filter.
+            </p>
+          )}
+        </Section>
+
+        <Section label="Industry" htmlFor="filter-industry">
+          <select
+            id="filter-industry"
+            value={filters.industry}
+            onChange={(e) => setFilters({ industry: e.target.value })}
+            className={FIELD}
+          >
+            <option value="any">Any industry</option>
+            {industries.map((i) => (
+              <option key={i} value={i}>
+                {i}
+              </option>
+            ))}
+          </select>
+        </Section>
+      </aside>
+    </>
   );
 }

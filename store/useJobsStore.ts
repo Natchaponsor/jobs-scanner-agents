@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { DEFAULT_FILTERS } from "@/lib/filters";
+import { DEFAULT_FILTERS, NO_FILTERS } from "@/lib/filters";
 import { DEFAULT_SOURCES } from "@/lib/defaultSources";
 import { WORKING_ADAPTER_TYPES } from "@/lib/types";
 import { mergeJobs, pruneClosed } from "@/lib/mergeJobs";
@@ -78,7 +78,7 @@ export const useJobsStore = create<JobsState>()(
       setHasHydrated: (v) => set({ hasHydrated: v }),
       setJobs: (jobs) => set({ jobs }),
       setFilters: (patch) => set((state) => ({ filters: { ...state.filters, ...patch } })),
-      clearFilters: () => set({ filters: DEFAULT_FILTERS }),
+      clearFilters: () => set({ filters: NO_FILTERS, savedOnly: false, appliedOnly: false }),
       setSortBy: (v) => set({ sortBy: v }),
       setSavedOnly: (v) => set({ savedOnly: v }),
       setAppliedOnly: (v) => set({ appliedOnly: v }),
